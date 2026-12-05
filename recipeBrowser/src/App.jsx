@@ -1,28 +1,24 @@
 import { useState } from 'react'
-import Button from './Components/Button'
-import Navbar from './Components/Navbar'
+import Search from './components/Search'
+import Navbar from './components/Navbar'
+import SurpriseButton from './components/SurpriseButton'
+import DailyPick from './components/DailyPick'
+import Recipes from './components/Recipes'
 
 function App() {
   return (
     <div className="App">
-
-      <Navbar />
-      
+      <Navbar/>
       <h1 className="display mt-10">What's in your pantry?</h1>
-      <p className="text-center mt-3 text-lg text-chocolate/70 px-4">
-      Find delicious recipes using ingredients you already have at home.
-      </p> 
+      <Search/>
 
+      <DailyPick/>
+      <Recipes/>
 
-      <div className="flex items-center gap-2 max-w-2xl mx-auto mt-8 px-4">
-        <input 
-          type="text" 
-          placeholder="Enter ingredients..." 
-          className='flex-1 rounded-full border border-graham px-5 py-3 outline-none focus:ring-2 focus:ring-toast'
-        />
-        <Button>Search</Button>
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2">
+        <SurpriseButton/>
       </div>
-
+      
     </div>
   )
 }

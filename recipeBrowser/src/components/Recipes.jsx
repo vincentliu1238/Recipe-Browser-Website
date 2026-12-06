@@ -1,10 +1,10 @@
 const placeholder = [
-    {id: 1, title: "Meh", description: "Meh.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
-    {id: 2, title: "Meh", description: "Meh.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
-    {id: 3, title: "Meh", description: "Meh.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
-    {id: 4, title: "Meh", description: "Meh.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
-    {id: 5, title: "Meh", description: "Meh.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
-    {id: 6, title: "Meh", description: "Meh.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
+    {id: 1, title: "Campfire S'mores", description: "A classic campfire treat made with graham crackers, chocolate, and marshmallows.", cookTime: 10, ingredientCount: 3, imageUrl: ''},
+    {id: 2, title: "Skillet S'mores Dip", description: "A delicious dip made with graham crackers, chocolate, and marshmallows.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
+    {id: 3, title: "Sausages", description: "Sausages.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
+    {id: 4, title: "Steak", description: "Steak.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
+    {id: 5, title: "Kebabs", description: "Kebabs.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
+    {id: 6, title: "Tao's Nightmare", description: "Pretty Meh.", cookTime: 100, ingredientCount: 1, imageUrl: ''},
 ]
 
 const Recipes = ({ recipes = placeholder, title = "Recipes", id }) => {

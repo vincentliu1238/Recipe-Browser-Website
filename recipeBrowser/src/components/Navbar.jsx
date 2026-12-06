@@ -6,7 +6,11 @@ const Navbar = () =>{
             <h4 className="title mr-auto">S'mores</h4>
             <a href="#home" className="hover:text-toast">Home</a>
             <a href="#recipes" className="hover:text-toast">Recipes</a>
-            <a href="#bookmarks" className="hover:text-toast">Bookmarks</a>
+
+            <Link to="/bookmarks" className="hover:text-toast">
+                Bookmarks
+            </Link>
+            
             <a href="#post" className="hover:text-toast">Posts</a>
 
             <Link 

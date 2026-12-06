@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FFF8EC;
+  --color-chocolate: #4A2C20;
+  --color-graham: #E9C48F;
+  --color-darker-graham: #C98F5A;
+  --color-toast: #F28C38;
+  --font-title: "Fraunces", serif;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-chocolate);
+}
+
+@utility title {
+  @apply font-title text-3xl font-bold;
+  @apply ml-10;
+}
+
+@utility display {
+    @apply font-title text-5xl font-bold;
+    @apply text-center;
+}

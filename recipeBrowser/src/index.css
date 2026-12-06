@@ -4,6 +4,7 @@
   --color-cream: #FFF8EC;
   --color-chocolate: #4A2C20;
   --color-graham: #E9C48F;
+  --color-darker-graham: #C98F5A;
   --color-toast: #F28C38;
   --font-title: "Fraunces", serif;
 }
@@ -15,6 +16,7 @@ body {
 
 @utility title {
   @apply font-title text-3xl font-bold;
+  @apply ml-10;
 }
 
 @utility display {

@@ -1,5 +1,5 @@
 const Filter = ({ onChange }) => {
-    const options = ["All", "Breakfast", "Lunch", "Dinner", "Dessert"];
+    const options = ["All", "Breakfast", "Lunch", "Dinner", "Dessert", "Snack"];
     
     const handleChange = (e) => {
         onChange?.(e.target.value);

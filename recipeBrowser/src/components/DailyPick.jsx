@@ -1,8 +1,8 @@
 const placeholder = {
-    title: "Meh",
-    description: "Meh.",
-    cookTime: 30,
-    ingredientCount: 5,
+    title: "Campfire S'mores",
+    description: "A classic campfire treat made with graham crackers, chocolate, and marshmallows.",
+    cookTime: 10,
+    ingredientCount: 3,
     imageUrl: '',
 }
 

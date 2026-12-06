@@ -1,6 +1,7 @@
 import Button from "./Button"
+import { Link } from "react-router"
 
-const Login =({onBack}) => {
+const Login =() => {
     return(
 
         <div className= "min-h-screen bg-cream">
@@ -8,9 +9,9 @@ const Login =({onBack}) => {
             <nav className=" flex items-center justify-between bg-chocolate text-cream px-9 py-5">
                 <h1 className="title">S'mores</h1>
 
-                <a onClick={onBack} className="hover:text-toast">
-                    Back to recipes
-                </a>
+                <Link to="/" className="hover:text-toast">
+                    Back to Home
+                </Link>
             </nav>
 
             {/*two column layout */}

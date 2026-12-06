@@ -1,17 +1,38 @@
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 
 const Navbar = () =>{
+    const { pathname } = useLocation()
+    const navigate = useNavigate()
+
+    const goToRecipes = () => {
+        if (pathname === "/") {
+            
+            document.getElementById("recipes")?.scrollIntoView({ behavior: "smooth" }) // Just scroll at Home 
+        } else {
+
+            navigate("/", { state: { scrollTo: "recipes" } })// Go Home and Scroll 
+        }
+    }
+
     return (
         <nav className="flex items-center gap-6 bg-chocolate text-cream p-4">
             <h4 className="title mr-auto">S'mores</h4>
-            <a href="#home" className="hover:text-toast">Home</a>
-            <a href="#recipes" className="hover:text-toast">Recipes</a>
+            
+            <Link to="/" className="hover:text-toast">
+                Home
+            </Link>
+
+            <button type="button" onClick={goToRecipes} className="hover:text-toast">
+                Recipes
+            </button>
 
             <Link to="/bookmarks" className="hover:text-toast">
                 Bookmarks
             </Link>
-            
-            <a href="#post" className="hover:text-toast">Posts</a>
+
+            <Link to="/posts" className="hover:text-toast">
+                Posts
+            </Link>
 
             <Link 
                 to="/login"

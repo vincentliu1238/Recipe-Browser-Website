@@ -1,4 +1,6 @@
 import Button from "./Button"
+import GoogleButton from "./GoogleButton"
+
 import { Link } from "react-router"
 
 const Login =() => {
@@ -87,11 +89,13 @@ const Login =() => {
                             Log in
                         </Button>
 
+                        <GoogleButton/>
+
                         <p className="text-center text-sm mt-6">
                             Don't have an account?{' '}
-                            <a href="#" className="font-bold text-toast hover:underline">
+                            <Link to="/signup" className="font-bold text-toast hover:underline">
                                 Sign up
-                            </a>
+                            </Link>
                         </p>
 
                     </div>

@@ -1,6 +1,6 @@
 import Button from './Button'
 
-const Navbar = () =>{
+const Navbar = ({ onLogin}) =>{
     return (
         <nav className="flex items-center gap-6 bg-chocolate text-cream p-4">
             <h4 className="title mr-auto">S'mores</h4>
@@ -8,7 +8,7 @@ const Navbar = () =>{
             <a href="#recipes" className="hover:text-toast">Recipes</a>
             <a href="#bookmarks" className="hover:text-toast">Bookmarks</a>
             <a href="#post" className="hover:text-toast">Posts</a>
-            <Button>Login</Button>
+            <Button onClick={onLogin}>Login</Button>
         </nav>
     )
 }

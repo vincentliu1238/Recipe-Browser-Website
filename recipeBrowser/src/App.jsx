@@ -7,10 +7,20 @@ import Recipes from './components/Recipes'
 import Login from './components/Login'
 
 function App() {
-  return (
 
+  //temporary created the navigation using react state. Subject to be changed.
+  const[showLogin, setShowLogin] = useState(false)
+
+  let page
+
+  if(showLogin){
+    page = <Login onBack={() => setShowLogin(false)} />
+
+  } else{
+    page =(
     <div className="App">
-      <Navbar/>
+      <Navbar onLogin={() => setShowLogin(true)} />
+
       <h1 className="display mt-10">What's in your pantry?</h1>
       <Search/>
 
@@ -19,11 +29,12 @@ function App() {
 
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2">
         <SurpriseButton/>
-      </div>
-      
-    </div>
-  
+      </div>      
+    </div>  
   )
+}
+
+  return page
 }
 
 export default App

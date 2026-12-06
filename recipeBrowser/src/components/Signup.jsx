@@ -48,7 +48,7 @@ const Signup =() => {
                         </h2>
 
                         <p className="text-center mb-8">
-                            Create an account and start sharing your recipes.
+                            Pull up a seat by the campfire and start sharing your favorite recipes!
                         </p>
 
                         {/* Name */}

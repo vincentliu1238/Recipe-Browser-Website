@@ -21,7 +21,7 @@ const Login =() => {
 
                 {/* left side */}
                 <section className="bg-graham">
-                    <div className="flex flex-col item-center justify-center h-full p-12 text-center">
+                    <div className="flex flex-col items-center justify-center h-full p-12 text-center">
                         <h2 className="display text-chocolate mb-4">
                             A taste for every occasion
                         </h2>
@@ -41,7 +41,7 @@ const Login =() => {
                 </section>
 
                 {/* right side */}
-                <section className="bg-cream flex item-center justify-center p-9">
+                <section className="bg-cream flex items-center justify-center p-9">
                     <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
                         <h2 className="title text-center mb-2">
                             Welcome back!
@@ -80,9 +80,9 @@ const Login =() => {
                         </div> 
 
                         <div className="flex justify-end mb-6">
-                            <a href="#" className="text-sm font-semibold text-toast hover:underline">
+                            <Link to="/forgot-password" className="text-sm font-semibold text-toast hover:underline">
                                 Forgot password?
-                            </a>
+                            </Link>
                         </div>
 
                         <Button className="w-full py-3">

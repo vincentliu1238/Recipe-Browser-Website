@@ -8,9 +8,7 @@ import Login from './components/Login'
 
 function App() {
   return (
-    <Login />
- 
-    /* comment
+
     <div className="App">
       <Navbar/>
       <h1 className="display mt-10">What's in your pantry?</h1>
@@ -24,7 +22,7 @@ function App() {
       </div>
       
     </div>
-    */
+  
   )
 }
 

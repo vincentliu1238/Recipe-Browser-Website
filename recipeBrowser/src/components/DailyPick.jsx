@@ -19,7 +19,7 @@ const DailyPick = () => {
                 </div>
 
                 <div className="flex flex-col items-start justify-center gap-4 p-8 md:w-1/2 md:p-11">
-                    <p className="font-bold text-toast">Tonight's Pick</p>
+                    <p className="font-bold text-toast">Tonight's Campfire Pick</p>
                     <h2 className="font-title text-4xl font-bold">{placeholder.title}</h2>
                     <p className="text-lg leading-relaxed">{placeholder.description}</p>
 

@@ -7,9 +7,9 @@ const placeholder = [
     {id: 6, title: "Meh", description: "Meh.", cookTime: 30, ingredientCount: 5, imageUrl: ''},
 ]
 
-const Recipes = ({recipes = placeholder, title="Recipes"}) => {
-    return (
-        <div className="mx-auto mt-16 grid w-full max-w-6xl grid-cols-1 gap-6 px-4 sm:grid-cols-2 md:grid-cols-3">
+const Recipes = ({ recipes = placeholder, title = "Recipes", id }) => {
+  return (
+        <div id={id} className="mx-auto mt-16 grid w-full max-w-6xl grid-cols-1 gap-6 px-4 sm:grid-cols-2 md:grid-cols-3">
             <h1 className="col-span-full text-center text-3xl font-bold">{title}</h1>
 
             {recipes.map((recipe) => (

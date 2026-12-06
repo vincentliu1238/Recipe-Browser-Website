@@ -23,3 +23,7 @@ body {
     @apply font-title text-5xl font-bold;
     @apply text-center;
 }
+
+html {
+  scroll-behavior: smooth;
+}

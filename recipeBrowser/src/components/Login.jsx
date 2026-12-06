@@ -1,6 +1,6 @@
 import Button from "./Button"
 
-const Login =() =>{
+const Login =({onBack}) => {
     return(
 
         <div className= "min-h-screen bg-cream">
@@ -8,7 +8,7 @@ const Login =() =>{
             <nav className=" flex items-center justify-between bg-chocolate text-cream px-9 py-5">
                 <h1 className="title">S'mores</h1>
 
-                <a href="/" className="hover:text-toast">
+                <a onClick={onBack} className="hover:text-toast">
                     Back to recipes
                 </a>
             </nav>

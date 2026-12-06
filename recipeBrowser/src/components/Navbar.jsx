@@ -1,6 +1,6 @@
-import Button from './Button'
+import { Link } from 'react-router'
 
-const Navbar = ({ onLogin}) =>{
+const Navbar = () =>{
     return (
         <nav className="flex items-center gap-6 bg-chocolate text-cream p-4">
             <h4 className="title mr-auto">S'mores</h4>
@@ -8,7 +8,13 @@ const Navbar = ({ onLogin}) =>{
             <a href="#recipes" className="hover:text-toast">Recipes</a>
             <a href="#bookmarks" className="hover:text-toast">Bookmarks</a>
             <a href="#post" className="hover:text-toast">Posts</a>
-            <Button onClick={onLogin}>Login</Button>
+
+            <Link 
+                to="/login"
+                className="bg-graham text-chocolate px-4 py-2 rounded-full font-bold hover:bg-toast"
+            >
+                Login
+            </Link>
         </nav>
     )
 }

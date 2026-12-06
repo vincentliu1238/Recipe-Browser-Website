@@ -1,40 +1,16 @@
-import { useState } from 'react'
-import Search from './components/Search'
-import Navbar from './components/Navbar'
-import SurpriseButton from './components/SurpriseButton'
-import DailyPick from './components/DailyPick'
-import Recipes from './components/Recipes'
+import Home from './components/Home'
 import Login from './components/Login'
+
+import { Routes, Route } from 'react-router'
 
 function App() {
 
-  //temporary created the navigation using react state. Subject to be changed.
-  const[showLogin, setShowLogin] = useState(false)
-
-  let page
-
-  if(showLogin){
-    page = <Login onBack={() => setShowLogin(false)} />
-
-  } else{
-    page =(
-    <div className="App">
-      <Navbar onLogin={() => setShowLogin(true)} />
-
-      <h1 className="display mt-10">What's in your pantry?</h1>
-      <Search/>
-
-      <DailyPick/>
-      <Recipes/>
-
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2">
-        <SurpriseButton/>
-      </div>      
-    </div>  
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} /> 
+    </Routes>
   )
-}
-
-  return page
 }
 
 export default App

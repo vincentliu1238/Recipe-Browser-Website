@@ -1,111 +1,94 @@
-import Button from "./Button"
-import GoogleButton from "./GoogleButton"
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import AuthLayout from './AuthLayout'
+import Button from './Button'
+import { useAuth } from '../context/AuthContext'
 
-import { Link } from "react-router"
+const inputClass =
+    'border-graham w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast'
 
-const Login =() => {
-    return(
+const Login = () => {
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
 
-        <div className= "min-h-screen bg-cream">
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-            <nav className=" flex items-center justify-between bg-chocolate text-cream px-9 py-5">
-                <h1 className="title">S'mores</h1>
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSubmitting(true)
+    try {
+      await login(email, password)
 
-                <Link to="/" className="hover:text-toast">
-                    Back to Home
-                </Link>
-            </nav>
+      // Go Home or whatever page they were trying to open
+      navigate(location.state?.from || '/', { replace: true })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
-            {/*two column layout */}
-            <main className="grid grid-cols-1 md:grid-cols-2 min-h-[calc(100vh-80px)]">
-
-                {/* left side */}
-                <section className="bg-graham">
-                    <div className="flex flex-col items-center justify-center h-full p-12 text-center">
-                        <h2 className="display text-chocolate mb-4">
-                            A taste for every occasion
-                        </h2>
-
-                        <p className="text-chocolate text-lg ">
-                            Discover, share, and save your favorite recipes.
-                        </p>
-
-                        <img
-                            src="/S'mores.png"
-                            alt="Freshly made s'mores with toasted marshmallows and chocolate"
-                            className="w-full max-w-ml self-center rounded-2xl shadow-lg mt-8"
-                        />
-                    </div>
-                    
-
-                </section>
-
-                {/* right side */}
-                <section className="bg-cream flex items-center justify-center p-9">
-                    <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
-                        <h2 className="title text-center mb-2">
-                            Welcome back!
-                        </h2>
-
-                        <p className="text-center mb-8">
-                            Ready to join us by the campfire?
-                        </p>
-
-                        {/* Email */}
-                        <div className="mb-5">
-                            <label htmlFor="email" className="block text-sm font-semibold mb-2">
-                                Email Address
-                            </label>
-
-                            <input
-                                type="email"
-                                id="email"
-                                placeholder="Enter your email"
-                                className="border-graham w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast"
-                            />
-                        </div>
-
-                        {/* Password */}
-                        <div className="mb-5">
-                            <label htmlFor="password" className="block text-sm font-semibold mb-2">
-                                Password
-                            </label>
-
-                            <input
-                                type="password"
-                                id="password"
-                                placeholder="Enter your password"
-                                className="border-graham w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast"
-                            />
-                        </div> 
-
-                        <div className="flex justify-end mb-6">
-                            <Link to="/forgot-password" className="text-sm font-semibold text-toast hover:underline">
-                                Forgot password?
-                            </Link>
-                        </div>
-
-                        <Button className="w-full py-3">
-                            Log in
-                        </Button>
-
-                        <GoogleButton/>
-
-                        <p className="text-center text-sm mt-6">
-                            Don't have an account?{' '}
-                            <Link to="/signup" className="font-bold text-toast hover:underline">
-                                Sign up
-                            </Link>
-                        </p>
-
-                    </div>
-
-                </section>
-
-            </main>
-  
+  return (
+    <AuthLayout title="Welcome back!" subtitle="Ready to join us by the campfire?"> {/* Can change the message later*/}
+      <form onSubmit={handleSubmit}>
+        <div className="mb-5">
+          <label htmlFor="email" className="mb-2 block text-sm font-semibold">
+            Email Address
+          </label>
+          <input
+            type="email"
+            id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Enter your email"
+            autoComplete="email"
+            required
+            className={inputClass}
+          />
         </div>
-    )
+
+        <div className="mb-6">
+          <label htmlFor="password" className="mb-2 block text-sm font-semibold">
+            Password
+          </label>
+          <input
+            type="password"
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            autoComplete="current-password"
+            required
+            className={inputClass}
+          />
+        </div>
+
+        {error && (
+          <p role="alert" className="mb-4 text-center font-semibold text-red-700">
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" disabled={submitting} className="w-full py-3">
+          {submitting ? 'Logging in...' : 'Log in'}
+        </Button>
+      </form>
+
+        {/*Removed Google Button */}
+
+      <p className="mt-6 text-center text-sm">
+        Don't have an account?{' '}
+        <Link to="/signup" className="font-bold underline hover:text-toast">
+          Sign up
+        </Link>
+      </p>
+    </AuthLayout>
+  )
 }
 
 export default Login

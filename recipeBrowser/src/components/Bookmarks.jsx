@@ -1,34 +1,35 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router"
 import Recipes from "./Recipes"
+import { api } from "../api";
+import { useAuth } from "../context/AuthContext";
 
 function Bookmarks(){
-    //Temporary recipes are placed inside. If you want to see the empty state of the bookmark page, comment recipes inside
-    const bookmarks= [
-        {
-            id: 1,
-            title:"Classic S'mores",
-            description:"A campfire favorite!",
-            cookTime: 10,
-            ingredientCount: 3,
-            imageUrl: ""
-        },
-        {
-            id: 2,
-            title:"Chocolate Brownies",
-            description:"Rich chocolate brownies.",
-            cookTime:30,
-            ingredientCount:5,
-            imageUrl: ""
-        }
-    ]
+  const { user } = useAuth();
+  const [saved, setSaved] = useState(null); // Still loading
+  const [error, setError] = useState("");
 
-    let content 
+  useEffect(() => {
+    api("/bookmarks")
+      .then(setSaved)
+      .catch((err) => setError(err.message));
+  }, []);
 
-    if(bookmarks.length > 0){
-        content =<Recipes recipes={bookmarks} title="Saved Recipes" />
-    }
+  const bookmarks = saved
+    ? saved.filter((recipe) => user.bookmarks.includes(recipe._id))
+    : null;
 
-    else{
+
+    let content;
+  if (error) {
+    content = <p className="mt-16 text-center text-lg">{error}</p>;
+  } else if (bookmarks === null) {
+    content = (
+      <p className="mt-16 text-center text-lg">Loading your bookmarks...</p>
+    );
+  } else if (bookmarks.length > 0) {
+    content = <Recipes recipes={bookmarks} title="Saved Recipes" />;
+   } else{
         content=
         <div className="mx-auto mt-16 flex max-w-2xl flex-col items-center rounded-3xl bg-white px-8 py-12 text-center shadow-md">
             {/*Bookmark empty look */}
@@ -55,7 +56,7 @@ function Bookmarks(){
         </div>
     }
     return(
-        <div>
+        <div className="pb-16">
             <nav className=" flex items-center justify-between bg-chocolate text-cream px-9 py-5">
                 <h1 className="title">S'mores</h1>
 

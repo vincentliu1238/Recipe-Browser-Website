@@ -1,8 +1,8 @@
 import Button from './Button'
 
-const SurpriseButton = ({onClick}) => {
+const SurpriseButton = (props) => {
     return (
-        <Button className="bg-toast text-cream hover:bg-cream hover:text-toast" onClick={onClick}>
+        <Button variant="accent" className="px-5 py-3 shadow-lg" {...props}>
             Surprise Me!
         </Button>
     )

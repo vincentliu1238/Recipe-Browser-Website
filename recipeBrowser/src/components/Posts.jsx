@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from "react-router"
-import Navbar from "./Navbar"
-import Recipes from "./Recipes"
+import { Link } from 'react-router'
+import Navbar from './Navbar'
+import Recipes from './Recipes'
 import { api } from '../api'
 
 function Posts() {
@@ -23,7 +23,6 @@ function Posts() {
       setError(err.message)
     }
   }
-  
   let content
   if (error) {
     content = <p className="mt-16 text-center text-lg">{error}</p>
@@ -47,25 +46,25 @@ function Posts() {
   }
 
   return (
-    <div className='pb-16'>
+    <div className="pb-16">
       <Navbar />
 
-        <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-3xl bg-graham px-10 py-8">
-            <div>
-              <h1 className="font-title text-4xl font-bold">My Posts</h1>
-              <p className="mt-2 text-lg">Recipes you've shared with the campfire.</p>
-            </div>
-
-            <Link
-              to="/posts/new"
-              className="rounded-full bg-toast px-6 py-3 font-bold text-white transition hover:bg-chocolate"
-            >
-                + Post a recipe
-            </Link>
+      <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-3xl bg-graham px-10 py-8">
+        <div>
+          <h1 className="font-title text-4xl font-bold">My Posts</h1>
+          <p className="mt-2 text-lg">Recipes you've shared with the campfire.</p>
         </div>
 
-        {content}
+        <Link
+          to="/posts/new"
+          className="rounded-full bg-toast px-6 py-3 font-bold text-white transition hover:bg-chocolate"
+        >
+          + Post a recipe
+        </Link>
       </div>
+
+      {content}
+    </div>
   )
 }
 

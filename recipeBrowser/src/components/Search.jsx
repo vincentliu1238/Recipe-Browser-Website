@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState } from 'react'
 import Button from './Button'
-import Filter from "./Filter";
+import Filter from './Filter'
 import { capitalize, defaultFilters, dietTags } from '../Filters'
 
 const chip = (active) =>
@@ -13,42 +13,40 @@ const Search = ({ filters, onChange }) => {
   const [text, setText] = useState(filters.q)
   const [ingredient, setIngredient] = useState('')
 
-const update = (patch) => onChange({ ...filters, ...patch })
+  const update = (patch) => onChange({ ...filters, ...patch })
 
-const handleSearch = (e) => {
-  e.preventDefault()
-  update({ q: text.trim() })
-}
+  const handleSearch = (e) => {
+    e.preventDefault()
+    update({ q: text.trim() })
+  }
 
-const addIngredient = (e) => {
-  e.preventDefault()
-  const item = ingredient.trim().toLowerCase()
-  if (item && !filters.have.includes(item)) update({ have: [...filters.have, item] })
-  setIngredient('')
-}
+  const addIngredient = (e) => {
+    e.preventDefault()
+    const item = ingredient.trim().toLowerCase()
+    if (item && !filters.have.includes(item)) update({ have: [...filters.have, item] })
+    setIngredient('')
+  }
 
-const removeIngredient = (item) => update({ have: filters.have.filter((i) => i !== item) })
+  const removeIngredient = (item) => update({ have: filters.have.filter((i) => i !== item) })
 
-const toggleTag = (tag) =>
-  update({
-    tags: filters.tags.includes(tag) ? filters.tags.filter((t) => t !== tag) : [...filters.tags, tag],
-  })
+  const toggleTag = (tag) =>
+    update({
+      tags: filters.tags.includes(tag) ? filters.tags.filter((t) => t !== tag) : [...filters.tags, tag],
+    })
 
-const clearAll = () => {
-  setText('')
-  setIngredient('')
-  onChange(defaultFilters)
-}
+  const clearAll = () => {
+    setText('')
+    setIngredient('')
+    onChange(defaultFilters)
+  }
 
-const activeCount = filters.have.length + filters.tags.length + (filters.maxTime ? 1 : 0)
-
+  const activeCount = filters.have.length + filters.tags.length + (filters.maxTime ? 1 : 0)
 
   return (
-    <div className="max-w-xl mx-auto mt-6 px-4">
+    <div className="mx-auto mt-6 max-w-xl px-4">
       <form
         onSubmit={handleSearch}
-        className="flex items-center gap-1 rounded-full border-2 border-graham bg-white p-1 
-                                              focus-within:ring-2 focus-within:ring-toast"
+        className="flex items-center gap-1 rounded-full border-2 border-graham bg-white p-1 focus-within:ring-2 focus-within:ring-toast"
       >
         <input
           type="text"
@@ -56,14 +54,14 @@ const activeCount = filters.have.length + filters.tags.length + (filters.maxTime
           onChange={(e) => setText(e.target.value)}
           placeholder="Search for recipes..."
           aria-label="Search for recipes"
-          className="flex-1 min-w-0 bg-transparent px-4 py-2 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent px-4 py-2 focus:outline-none"
         />
 
         <Filter value={filters.category} onChange={(category) => update({ category })} />
 
         <button
           type="submit"
-          className= "cursor-pointer rounded-full bg-toast px-4 py-2 font-bold hover:bg-graham"
+          className="cursor-pointer rounded-full bg-toast px-4 py-2 font-bold hover:bg-graham"
         >
           Search
         </button>
@@ -150,7 +148,7 @@ const activeCount = filters.have.length + filters.tags.length + (filters.maxTime
         </div>
       </details>
     </div>
-  );
-};
+  )
+}
 
-export default Search;
+export default Search

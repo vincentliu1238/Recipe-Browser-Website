@@ -107,6 +107,17 @@ function PostRecipe() {
               className={`${inputClass} font-normal`}
             />
           </label>
+  
+          <label className="flex flex-col gap-1.5 font-bold">
+            Short description (optional)
+            <input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Melted chocolate under toasted marshmallows"
+              maxLength={300}
+              className={`${inputClass} font-normal`}
+            />
+          </label>
 
           <label className="flex flex-col gap-1.5 font-bold">
             Short description (optional)

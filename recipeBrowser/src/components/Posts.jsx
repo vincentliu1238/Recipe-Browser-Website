@@ -23,7 +23,6 @@ function Posts() {
       setError(err.message)
     }
   }
-
   let content
   if (error) {
     content = <p className="mt-16 text-center text-lg">{error}</p>

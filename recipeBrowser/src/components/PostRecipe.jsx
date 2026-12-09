@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { api } from '../api'
+import { capitalize, categories, dietTags } from '../Filters'
 
 const inputClass =
   "w-full rounded-full border-2 border-graham bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast";
-
-const tagOptions = ["Breakfast", "Lunch", "Dinner", "Dessert", "Snack"];
 
 function PostRecipe() {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState('')
   const [imageUrl, setImageUrl] = useState("");
+  const [category, setCategory] = useState('dinner')
   const [cookTime, setCookTime] = useState("");
   const [ingredients, setIngredients] = useState([
     { amount: "", name: "" },
@@ -18,12 +20,14 @@ function PostRecipe() {
   ]);
   const [steps, setSteps] = useState(["", ""]);
   const [tags, setTags] = useState([]);
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   // ingredients
   const updateIngredient = (index, field, value) =>
     setIngredients(
       ingredients.map((item, i) =>
-        i === index ? { ...item, [field]: value } : item,
+        (i === index ? { ...item, [field]: value } : item)
       ),
     );
   const addIngredient = () =>
@@ -40,31 +44,53 @@ function PostRecipe() {
   // tags
   const toggleTag = (tag) =>
     setTags(
-      tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag],
+      tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag]
     );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('')
 
-    const cleanIngredients = ingredients.filter((i) => i.name.trim());
-    const cleanSteps = steps.filter((s) => s.trim());
+    // Blank rows are dropped before sending
+    const cleanIngredients = ingredients
+      .map((item) => ({ amount: item.amount.trim(), name: item.name.trim() }))
+      .filter((item) => item.name)
+    const cleanSteps = steps.map((step) => step.trim()).filter(Boolean)
 
-    const recipe = {
-      title: title.trim(),
-      imageUrl: imageUrl.trim(),
-      cookTime: Number(cookTime),
-      ingredients: cleanIngredients,
-      ingredientCount: cleanIngredients.length,
-      steps: cleanSteps,
-      tags,
-    };
+    if (cleanIngredients.length === 0) {
+      setError('Add at least one ingredient.')
+      return
+    }
+    if (cleanSteps.length === 0) {
+      setError('Add at least one step.')
+      return
+    }
 
-    console.log(recipe); //Change this with API call later or something similar
-    navigate("/posts");
-  };
+    setSubmitting(true)
+    try {
+      await api('/recipes', {
+        method: 'POST',
+        body: {
+          title: title.trim(),
+          description: description.trim(),
+          imageUrl: imageUrl.trim(),
+          category,
+          cookTime: Number(cookTime),
+          ingredients: cleanIngredients,
+          steps: cleanSteps,
+          tags,
+        },
+      })
+      navigate('/posts')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
+  } 
 
   const smallButton =
-    "rounded-full bg-graham px-5 py-2 font-bold text-chocolate hover:bg-toast";
+    "cursor-pointer rounded-full bg-graham px-5 py-2 font-bold text-chocolate hover:bg-toast";
 
   return (
     <div className="min-h-screen bg-cream">
@@ -88,13 +114,25 @@ function PostRecipe() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="S'mores"
+              maxlength={100}
               required
+              className={`${inputClass} font-normal`}
+            />
+          </label>
+  
+          <label className="flex flex-col gap-1.5 font-bold">
+            Short description (optional)
+            <input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Melted chocolate under toasted marshmallows"
+              maxLength={300}
               className={`${inputClass} font-normal`}
             />
           </label>
 
           <label className="flex flex-col gap-1.5 font-bold">
-            Photo link
+            Photo link (optional)
             <input
               type="url"
               value={imageUrl}
@@ -104,11 +142,29 @@ function PostRecipe() {
             />
           </label>
 
+          <div className="flex flex-wrap gap-6">
+            <label className="flex flex-col gap-1.5 font-bold">
+              Meal type
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={`${inputClass} w-44 cursor-pointer font-normal`}
+              >
+                {categories.map((item) => (
+                  <option key={item} value={item}>
+                    {capitalize(item)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
           <label className="flex flex-col gap-1.5 font-bold">
             Cook time (minutes)
             <input
               type="number"
               min="1"
+              max="1440"
+              step="1"
               value={cookTime}
               onChange={(e) => setCookTime(e.target.value)}
               placeholder="15"
@@ -116,6 +172,7 @@ function PostRecipe() {
               className={`${inputClass} w-44 font-normal`}
             />
           </label>
+        </div>
 
           {/* Ingredients */}
           <fieldset className="flex flex-col gap-3">
@@ -145,7 +202,7 @@ function PostRecipe() {
                     type="button"
                     onClick={() => removeIngredient(index)}
                     aria-label={`Remove ingredient ${index + 1}`}
-                    className="px-3 text-xl font-bold hover:text-toast"
+                    className="cursor-pointer px-3 text-xl font-bold hover:text-toast"
                   >
                     ×
                   </button>
@@ -209,17 +266,24 @@ function PostRecipe() {
                     tags.includes(tag) ? "bg-chocolate text-cream" : "bg-white"
                   }`}
                 >
-                  {tag}
+                  {capitalize(tag)}
                 </button>
               ))}
             </div>
           </fieldset>
 
+          {error && (
+            <p role="alert" className="text-center font-bold text-red-700">
+              {error}
+            </p>
+          )}         
+
           <button
             type="submit"
-            className="rounded-full bg-toast py-3 text-lg font-bold text-white transition hover:bg-chocolate"
+            disabled={submitting}
+            className="cursor-pointer rounded-full bg-toast py-3 text-lg font-bold text-white transition hover:bg-chocolate disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Post recipe
+            {submitting ? 'Posting...' : 'Post recipe'}
           </button>
         </form>
       </main>

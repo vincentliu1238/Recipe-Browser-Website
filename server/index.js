@@ -6,6 +6,9 @@ import mongoose from "mongoose";
 import authRoutes from "./routes/auth.js";
 import recipeRoutes from "./routes/recipes.js";
 import bookmarkRoutes from "./routes/bookmarks.js";
+import pantryRoutes from "./routes/pantry.js";
+import shoppingRoutes from "./routes/shopping.js";
+import householdRoutes from "./routes/household.js";
 
 const {
   MONGO_URI,
@@ -22,6 +25,9 @@ if (!MONGO_URI || !JWT_SECRET) {
 }
 
 const app = express();
+
+// Hosts like Render sit behind one proxy; this lets the login rate limit see each visitor's real IP
+app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(
@@ -40,6 +46,9 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/recipes", recipeRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
+app.use("/api/pantry", pantryRoutes);
+app.use("/api/shopping", shoppingRoutes);
+app.use("/api/household", householdRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Not found." });

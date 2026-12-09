@@ -1,8 +1,8 @@
 import { Router } from "express";
 import mongoose from "mongoose";
-import User from "server/models/User.js";
-import Recipe from "server/models/Recipe.js";
-import requireAuth from "server/middleware/auth.js";
+import User from "../models/User.js";
+import Recipe from "../models/Recipe.js";
+import requireAuth from "../middleware/auth.js";
 
 const router = Router();
 

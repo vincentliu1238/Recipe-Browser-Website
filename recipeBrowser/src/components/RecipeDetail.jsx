@@ -7,13 +7,10 @@ import { capitalize } from '../Filters'
 
 // One recipe: photo, ingredients and steps. Opens from a recipe card, the daily pick or Surprise Me.
 const RecipeDetail = () => {
-
-  //getting recipe ID from the URL
   const { id } = useParams()
   const [recipe, setRecipe] = useState(null)
   const [error, setError] = useState('')
 
-  //fetching the recipe with useEffect
   useEffect(() => {
     let ignore = false
     api(`/recipes/${id}`)

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import AuthLayout from './AuthLayout'
 import Button from './Button'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 const inputClass =
     'border-graham w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast'

@@ -176,8 +176,8 @@ function ShoppingList() {
                 const moved = await checkout({ paid: paid.trim() || null, split: splitting })
                 showToast(
                   splitting
-                    ? `Put ${moved} ${moved === 1 ? 'item' : 'items'} in the fridge for everyone and split ${Number(paid).toFixed(2)} with the house.`
-                    : `Put ${moved} ${moved === 1 ? 'item' : 'items'} on your shelf in the fridge.`,
+                    ? `Put ${moved} ${moved === 1 ? 'item' : 'items'} in the pantry for everyone and split ${Number(paid).toFixed(2)} with the house.`
+                    : `Put ${moved} ${moved === 1 ? 'item' : 'items'} on your shelf in the pantry.`,
                 )
                 setPaid('')
               } catch (err) {
@@ -218,7 +218,7 @@ function ShoppingList() {
               </p>
             )}
             <Button type="submit" variant="accent" className="self-start">
-              I'm home: put it in the fridge
+              I'm home: put it in the pantry
             </Button>
           </form>
         )}

@@ -34,8 +34,8 @@ const CookPanel = ({ recipe, matches, onClose }) => {
     try {
       const result = await cook(recipe._id, [...picked], keepLeftovers ? { add: true, shared: shareLeftovers } : undefined)
       const saved = result.saved > 0 ? ` You used ${result.saved} before ${result.saved === 1 ? 'it' : 'they'} expired!` : ''
-      const rest = keepLeftovers ? (shareLeftovers ? ' Leftovers are in the fridge for anyone.' : ' Leftovers are on your shelf.') : ''
-      showToast(`Enjoy your ${recipe.title}! Took ${result.removed} out of the fridge.${saved}${rest}`)
+      const rest = keepLeftovers ? (shareLeftovers ? ' Leftovers are in the pantry for anyone.' : ' Leftovers are on your shelf.') : ''
+      showToast(`Enjoy your ${recipe.title}! Took ${result.removed} out of the pantry.${saved}${rest}`)
       onClose()
     } catch (err) {
       showToast(err.message, 'error')
@@ -48,10 +48,10 @@ const CookPanel = ({ recipe, matches, onClose }) => {
       <h2 id="cook-title" className="font-title text-2xl font-bold">
         Nice! What did you use up?
       </h2>
-      <p className="mt-1">Ticked items come out of the fridge. Untick anything there's still some of.</p>
+      <p className="mt-1">Ticked items come out of the pantry. Untick anything there's still some of.</p>
 
       {matches.length === 0 ? (
-        <p className="mt-4">None of this recipe's ingredients are in the fridge for you to use, so there's nothing to remove.</p>
+        <p className="mt-4">None of this recipe's ingredients are in the pantry for you to use, so there's nothing to remove.</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-2">
           {matches.map(({ item }) => (
@@ -82,7 +82,7 @@ const CookPanel = ({ recipe, matches, onClose }) => {
             onChange={(e) => setKeepLeftovers(e.target.checked)}
             className="h-5 w-5 accent-chocolate"
           />
-          🍲 There are leftovers: put them in the fridge (good for 3 days)
+          🍲 There are leftovers: put them in the pantry (good for 3 days)
         </label>
         {keepLeftovers && (
           <label className="ml-8 mt-2 flex cursor-pointer items-center gap-3">
@@ -99,7 +99,7 @@ const CookPanel = ({ recipe, matches, onClose }) => {
 
       <div className="mt-5 flex flex-wrap gap-3">
         <Button variant="accent" onClick={confirm} disabled={busy}>
-          {busy ? 'Saving...' : 'Update the fridge'}
+          {busy ? 'Saving...' : 'Update the pantry'}
         </Button>
         <Button variant="outline" onClick={onClose} disabled={busy}>
           Cancel
@@ -275,7 +275,7 @@ const RecipeDetail = () => {
                     <p className="mt-3">
                       <span aria-hidden="true">🔒 </span>
                       {askFor.map((r) => `${r.item.ownerName} has ${r.ingredient.name}`).join(', ')}. Ask before you use it,
-                      or they can mark it free in the fridge.
+                      or they can mark it free in the pantry.
                     </p>
                   )}
                   <div className="mt-4 flex flex-wrap gap-3">

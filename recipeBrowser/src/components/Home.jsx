@@ -10,12 +10,12 @@ function Home() {
   const { user, loading } = useAuth()
 
   return (
-    <div className="pb-24">
+    <div className="pb-16">
       <Navbar />
 
       {loading ? <p className="mt-20 text-center text-xl">Loading...</p> : user ? <Dashboard /> : <Landing />}
 
-      {!loading && (
+      {!loading && user && (
         <div className="mt-14 text-center">
           <Link
             to="/recipes"

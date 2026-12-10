@@ -77,7 +77,7 @@ function Household() {
     try {
       await renameHousehold(newName)
       setNewName(null)
-      showToast('Household renamed.')
+      showToast('Campfire renamed.')
     } catch (err) {
       showToast(err.message, 'error')
     }
@@ -101,8 +101,8 @@ function Household() {
       <Navbar />
       <PageHeader
         icon="🏠"
-        title={household?.name ?? 'Household'}
-        subtitle="The people you share a fridge with. Everyone sees the same fridge and shopping list."
+        title={household?.name ?? 'Campfire'}
+        subtitle="The people you share a pantry with. Everyone sees the same pantry and shopping list."
       >
         {household && newName === null && (
           <Button variant="outline" onClick={() => setNewName(household.name)}>
@@ -113,14 +113,14 @@ function Household() {
 
       <main className="mx-auto max-w-4xl px-4">
         {error && <p className="mt-8 text-center text-lg">{error}</p>}
-        {!error && !household && <p className="mt-8 text-center text-lg">Loading your household...</p>}
+        {!error && !household && <p className="mt-8 text-center text-lg">Loading your Campfire...</p>}
 
         {household && (
           <>
             {newName !== null && (
               <form onSubmit={handleRename} className="mt-6 flex flex-wrap gap-2 rounded-3xl bg-white p-5 shadow-md">
                 <label htmlFor="household-name" className="sr-only">
-                  Household name
+                  Campfire name
                 </label>
                 <input
                   id="household-name"
@@ -138,7 +138,7 @@ function Household() {
               </form>
             )}
 
-            <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Household sections">
+            <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Campfire sections">
               {TABS.map(([key, label]) => (
                 <button
                   key={key}
@@ -162,7 +162,7 @@ function Household() {
                 <h2 className="font-title text-2xl font-bold">{alone ? 'Invite your roommates' : 'Invite code'}</h2>
                 <p className="mt-1">
                   {alone
-                    ? "It's just you so far. Share this code and your roommates' food will show up in the fridge."
+                    ? "It's just you so far. Share this code and your roommates' food will show up in the pantry."
                     : 'New roommate? Send them this code.'}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -181,7 +181,7 @@ function Household() {
 
               <section className="rounded-3xl bg-white p-6 shadow-md">
                 <h2 className="font-title text-2xl font-bold">Join roommates</h2>
-                <p className="mt-1">Got a code from someone? Your food moves into their fridge with you.</p>
+                <p className="mt-1">Got a code from someone? Your food moves into their pantry with you.</p>
                 <form onSubmit={handleJoin} className="mt-4 flex gap-2" noValidate>
                   <label htmlFor="join-code" className="sr-only">
                     Invite code
@@ -213,7 +213,7 @@ function Household() {
               <div className="mt-3 grid gap-4 sm:grid-cols-3">
                 {[
                   [household.totals.saved, 'items used before they expired'],
-                  [household.totals.meals, 'meals cooked from the fridge'],
+                  [household.totals.meals, 'meals cooked from the pantry'],
                   [household.totals.free, 'items free for anyone right now'],
                 ].map(([value, label]) => (
                   <div key={label} className="rounded-3xl bg-white p-5 text-center shadow-md">
@@ -239,7 +239,7 @@ function Household() {
                     </span>
                     <span>{member.stats.itemsSaved} saved</span>
                     <span>{member.stats.mealsCooked} meals</span>
-                    <span>{member.items} in the fridge</span>
+                    <span>{member.items} in the pantry</span>
                     {member.expiring > 0 && (
                       <span className="rounded-full bg-toast-dark px-3 py-1 text-sm font-bold text-white">
                         {member.expiring} going off soon
@@ -289,7 +289,7 @@ function Household() {
                   </div>
                 ) : (
                   <Button variant="outline" className="mt-4" onClick={() => setConfirmLeave(true)}>
-                    Leave household
+                    Leave Campfire
                   </Button>
                 )}
               </section>

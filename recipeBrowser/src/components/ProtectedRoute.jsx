@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 // After logging in they are returned to the page they wanted.
 const ProtectedRoute = ({ children }) => {

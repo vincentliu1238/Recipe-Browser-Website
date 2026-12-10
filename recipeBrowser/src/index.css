@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #FFF8EC;
-  --color-chocolate: #4A2C20;
+  --color-cream: #FAF7F2;
+  --color-chocolate: #30221B;
   --color-graham: #E9C48F;
   --color-darker-graham: #C98F5A;
   --color-toast: #F28C38;
-  --color-toast-dark: #A64B0A;
+  --color-toast-dark: #9C451F;
   
   --color-leaf: #2F6B3A;
   --color-berry: #B3261E;
-  --font-title: "Fraunces", serif;
+  --color-line: #E7DED3;
+  --color-muted: #6D5C51;
+  --font-title: "Fraunces", Georgia, serif;
 }
 
 body {
@@ -28,6 +30,7 @@ body {
     @apply text-center;
 }
 
-html {
-  scroll-behavior: smooth;
+:focus-visible {
+  outline: 2px solid var(--color-toast-dark);
+  outline-offset: 3px;
 }

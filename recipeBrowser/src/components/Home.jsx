@@ -1,81 +1,30 @@
-import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import Navbar from './Navbar'
-import Search from './Search'
-import DailyPick from './DailyPick'
-import Recipes from './Recipes'
-import SurpriseButton from './SurpriseButton'
-import { api } from '../api'
-import { defaultFilters } from '../Filters'
+import Landing from './Landing'
+import Dashboard from './Dashboard'
+import { useAuth } from '../context/useAuth'
 
+// Logged-in users get their household dashboard; everyone else sees what the app is for.
+// Searching every recipe lives on its own page (/recipes).
 function Home() {
-  const [filters, setFilters] = useState(defaultFilters)
-  const [recipes, setRecipes] = useState(null) // Still loading
-  const [error, setError] = useState('')
-
-  const { state } = useLocation()
-  const navigate = useNavigate()
-
-  // Ask the server for recipes whenever the filters change
-  useEffect(() => {
-    let ignore = false // skips results that arrive after the filters changed again
-
-    api('/recipes', {
-      params: {
-        q: filters.q,
-        category: filters.category === 'all' ? '' : filters.category,
-        tags: filters.tags,
-        maxTime: filters.maxTime,
-        have: filters.have,
-        almost: filters.almost ? 'true' : '',
-      },
-    })
-      .then((data) => {
-        if (ignore) return
-        setRecipes(data)
-        setError('')
-      })
-      .catch((err) => {
-        if (!ignore) setError(err.message)
-      })
-
-    return () => {
-      ignore = true
-    }
-  }, [filters])
-
-  // Runs only when the navbar's Recipes button sent us here from another page
-  useEffect(() => {
-    if (state?.scrollTo) {
-      document.getElementById(state.scrollTo)?.scrollIntoView({ behavior: 'smooth' })
-      navigate('/', { replace: true, state: null })
-    }
-  }, [state, navigate])
-
-  const surprise = () => {
-    if (!recipes?.length) return
-    const pick = recipes[Math.floor(Math.random() * recipes.length)]
-    navigate(`/recipes/${pick._id}`)
-  }
-
-  let message = ''
-  if (error) message = error
-  else if (recipes === null) message = 'Loading recipes...'
-  else if (recipes.length === 0) message = "No s'mores here yet. Try removing a filter."
+  const { user, loading } = useAuth()
 
   return (
     <div className="pb-24">
       <Navbar />
 
-      <h1 className="display mt-10">What's in your pantry?</h1>
+      {loading ? <p className="mt-20 text-center text-xl">Loading...</p> : user ? <Dashboard /> : <Landing />}
 
-      <Search filters={filters} onChange={setFilters} />
-      <DailyPick />
-      <Recipes id="recipes" recipes={recipes ?? []} message={message} />
-
-      <div className="fixed bottom-6 right-6">
-        <SurpriseButton onClick={surprise} disabled={!recipes?.length} />
-      </div>
+      {!loading && (
+        <div className="mt-14 text-center">
+          <Link
+            to="/recipes"
+            className="inline-block rounded-full bg-toast-dark px-6 py-3 text-lg font-bold text-white hover:bg-chocolate"
+          >
+            Browse all recipes →
+          </Link>
+        </div>
+      )}
     </div>
   )
 }

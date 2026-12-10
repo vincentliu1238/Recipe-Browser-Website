@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState } from "react";
 import Button from './Button'
-import Filter from './Filter'
+import Filter from "./Filter";
 import { capitalize, defaultFilters, dietTags } from '../Filters'
+import { useKitchen } from '../context/useKitchen'
 
 const chip = (active) =>
   `cursor-pointer rounded-full border-2 border-chocolate px-4 py-1 ${
@@ -12,41 +13,47 @@ const chip = (active) =>
 const Search = ({ filters, onChange }) => {
   const [text, setText] = useState(filters.q)
   const [ingredient, setIngredient] = useState('')
+  const { pantry } = useKitchen()
 
-  const update = (patch) => onChange({ ...filters, ...patch })
+const update = (patch) => onChange({ ...filters, ...patch })
 
-  const handleSearch = (e) => {
-    e.preventDefault()
-    update({ q: text.trim() })
-  }
+const handleSearch = (e) => {
+  e.preventDefault()
+  update({ q: text.trim() })
+}
 
-  const addIngredient = (e) => {
-    e.preventDefault()
-    const item = ingredient.trim().toLowerCase()
-    if (item && !filters.have.includes(item)) update({ have: [...filters.have, item] })
-    setIngredient('')
-  }
+const addIngredient = (e) => {
+  e.preventDefault()
+  const item = ingredient.trim().toLowerCase()
+  if (item && !filters.have.includes(item)) update({ have: [...filters.have, item] })
+  setIngredient('')
+}
 
-  const removeIngredient = (item) => update({ have: filters.have.filter((i) => i !== item) })
+// Copies everything in the user's pantry into the filter
+const usable = (pantry ?? []).filter((item) => item.mine || item.shared)
+const fillFromPantry = () => update({ have: [...new Set(usable.map((item) => item.name))], almost: true })
 
-  const toggleTag = (tag) =>
-    update({
-      tags: filters.tags.includes(tag) ? filters.tags.filter((t) => t !== tag) : [...filters.tags, tag],
-    })
+const removeIngredient = (item) => update({ have: filters.have.filter((i) => i !== item) })
 
-  const clearAll = () => {
-    setText('')
-    setIngredient('')
-    onChange(defaultFilters)
-  }
+const toggleTag = (tag) =>
+  update({
+    tags: filters.tags.includes(tag) ? filters.tags.filter((t) => t !== tag) : [...filters.tags, tag],
+  })
 
-  const activeCount = filters.have.length + filters.tags.length + (filters.maxTime ? 1 : 0)
+const clearAll = () => {
+  setText('')
+  setIngredient('')
+  onChange(defaultFilters)
+}
+
+const activeCount = filters.have.length + filters.tags.length + (filters.maxTime ? 1 : 0)
+
 
   return (
-    <div className="mx-auto mt-6 max-w-xl px-4">
+    <div className="max-w-xl mx-auto mt-6 px-4">
       <form
         onSubmit={handleSearch}
-        className="flex items-center gap-1 rounded-full border-2 border-graham bg-white p-1 focus-within:ring-2 focus-within:ring-toast"
+        className="flex flex-wrap items-center gap-1 rounded-3xl border-2 border-graham bg-white p-1 focus-within:ring-2 focus-within:ring-toast sm:flex-nowrap sm:rounded-full"
       >
         <input
           type="text"
@@ -54,14 +61,14 @@ const Search = ({ filters, onChange }) => {
           onChange={(e) => setText(e.target.value)}
           placeholder="Search for recipes..."
           aria-label="Search for recipes"
-          className="min-w-0 flex-1 bg-transparent px-4 py-2 focus:outline-none"
+          className="min-w-0 flex-1 basis-full bg-transparent px-4 py-2 focus:outline-none sm:basis-0"
         />
 
         <Filter value={filters.category} onChange={(category) => update({ category })} />
 
         <button
           type="submit"
-          className="cursor-pointer rounded-full bg-toast px-4 py-2 font-bold hover:bg-graham"
+          className= "cursor-pointer rounded-full bg-toast px-4 py-2 font-bold hover:bg-graham"
         >
           Search
         </button>
@@ -85,6 +92,15 @@ const Search = ({ filters, onChange }) => {
               />
               <Button type="submit">Add</Button>
             </form>
+            {usable.length > 0 && (
+              <button
+                type="button"
+                onClick={fillFromPantry}
+                className="cursor-pointer self-start font-bold underline hover:text-toast"
+              >
+                Fill with what I can use from the fridge ({usable.length})
+              </button>
+            )}
 
             {filters.have.length > 0 && (
               <>
@@ -148,7 +164,7 @@ const Search = ({ filters, onChange }) => {
         </div>
       </details>
     </div>
-  )
-}
+  );
+};
 
-export default Search
+export default Search;

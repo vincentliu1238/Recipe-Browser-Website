@@ -6,6 +6,10 @@ import Posts from "./components/Posts";
 import PostRecipe from "./components/PostRecipe";
 import RecipeDetail from "./components/RecipeDetail";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Pantry from "./components/Pantry";
+import ShoppingList from "./components/ShoppingList";
+import Household from "./components/Household";
+import BrowseRecipes from "./components/BrowseRecipes";
 
 import { Routes, Route } from "react-router";
 
@@ -13,6 +17,7 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/recipes" element={<BrowseRecipes />} />
       <Route path="/recipes/:id" element={<RecipeDetail />} />
 
       <Route path="/login" element={<Login />} />
@@ -20,6 +25,30 @@ function App() {
 
       {/* These pages need a logged-in user */}
 
+      <Route
+        path="/pantry"
+        element={
+          <ProtectedRoute>
+            <Pantry />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/shopping"
+        element={
+          <ProtectedRoute>
+            <ShoppingList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/household"
+        element={
+          <ProtectedRoute>
+            <Household />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/bookmarks"
         element={

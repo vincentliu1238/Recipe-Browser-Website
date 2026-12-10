@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const BASE = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "");
 const TOKEN_KEY = "smores_token";
 
 export const getToken = () => {
@@ -19,7 +19,10 @@ export const setToken = (token) => {
 };
 
 export async function api(path, { method = "GET", body, params } = {}) {
-  const url = new URL(`${BASE}/api${path}`);
+  const cleanPath = path.startsWith("/")? path
+  : `/${path}`;
+  
+  const url = new URL(`${BASE}/api${cleanPath}`);
 
   if (params) {
     for (const [key, value] of Object.entries(params)) {

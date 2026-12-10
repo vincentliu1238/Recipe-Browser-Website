@@ -3,20 +3,18 @@ import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/useAuth'
 import { useKitchen } from '../context/useKitchen'
 
-// The current page's link is underlined so users always know where they are
 const linkClass = ({ isActive }) =>
-  `rounded hover:text-toast ${isActive ? 'underline decoration-toast decoration-2 underline-offset-8' : ''}`
+  `rounded-lg px-3 py-2 hover:bg-cream ${isActive ? 'bg-cream font-semibold text-toast-dark' : 'text-muted'}`
 
-// In the phone menu: full-width rows that are easy to tap, current page highlighted
 const menuLinkClass = ({ isActive }) =>
-  `flex items-center rounded-xl px-3 py-3 text-lg hover:bg-cream/10 ${isActive ? 'bg-cream/15 font-bold' : ''}`
+  `flex items-center rounded-xl px-3 py-3 text-lg hover:bg-cream ${isActive ? 'bg-cream font-semibold text-toast-dark' : ''}`
 
 const PAGES = [
   { to: '/', label: 'Home', end: true },
   { to: '/recipes', label: 'Recipes' },
-  { to: '/pantry', label: 'Fridge' },
+  { to: '/pantry', label: 'Pantry' },
   { to: '/shopping', label: 'Shopping', badge: true },
-  { to: '/household', label: 'Household' },
+  { to: '/household', label: 'Campfire' },
   { to: '/bookmarks', label: 'Saved' },
   { to: '/posts', label: 'My Recipes' },
 ]
@@ -25,12 +23,11 @@ const Navbar = () => {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
   const { shopping } = useKitchen()
-  const [open, setOpen] = useState(false) // phone menu
+  const [open, setOpen] = useState(false)
 
   const toBuy = shopping?.filter((item) => !item.checked).length ?? 0
   const close = () => setOpen(false)
 
-  // Escape closes the phone menu
   useEffect(() => {
     if (!open) return
     const onKey = (e) => e.key === 'Escape' && setOpen(false)
@@ -46,7 +43,7 @@ const Navbar = () => {
   }
 
   const links = (className) =>
-    PAGES.map((page) => (
+    (user ? PAGES : PAGES.slice(0, 2)).map((page) => (
       <NavLink key={page.to} to={page.to} end={page.end} className={className} onClick={close}>
         {page.label}
         {page.badge && toBuy > 0 && (
@@ -62,7 +59,7 @@ const Navbar = () => {
     <button
       type="button"
       onClick={handleLogout}
-      className="cursor-pointer rounded-full bg-graham px-4 py-2 font-bold text-chocolate hover:bg-toast"
+      className="cursor-pointer rounded-lg border border-line px-4 py-2 font-semibold hover:bg-cream"
     >
       Log out
     </button>
@@ -70,13 +67,13 @@ const Navbar = () => {
 
   const signupLinks = (
     <>
-      <Link to="/login" className="hover:text-toast" onClick={close}>
+      <Link to="/login" className="px-2 py-2 font-medium hover:text-toast-dark" onClick={close}>
         Log in
       </Link>
       <Link
         to="/signup"
         onClick={close}
-        className="rounded-full bg-graham px-4 py-2 font-bold text-chocolate hover:bg-toast"
+        className="rounded-lg border border-line px-4 py-2 font-semibold hover:bg-cream"
       >
         Sign up
       </Link>
@@ -84,19 +81,18 @@ const Navbar = () => {
   )
 
   return (
-    <nav className="bg-chocolate text-cream" aria-label="Main">
-      <div className="flex items-center gap-x-6 p-4">
-        <Link to="/" className="title mr-auto" onClick={close}>
+    <nav className="border-b border-line bg-white" aria-label="Main">
+      <div className="mx-auto flex min-h-18 max-w-6xl items-center gap-4 px-4 sm:px-6">
+        <Link to="/" className="mr-auto shrink-0 font-title text-3xl font-semibold tracking-tight" onClick={close}>
           S'mores
         </Link>
 
         {/* Wide screens: everything in one row */}
-        <div className="hidden items-center gap-x-6 lg:flex">
+        <div className="hidden items-center gap-1 text-sm lg:flex">
           {links(linkClass)}
           {user ? (
             <>
-              <span>Hi, {user.name.split(' ')[0]}</span>
-              {logoutButton}
+              <div className="ml-3">{logoutButton}</div>
             </>
           ) : (
             signupLinks
@@ -109,7 +105,7 @@ const Navbar = () => {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="phone-menu"
-          className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-graham px-4 py-2 font-bold lg:hidden"
+          className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-semibold lg:hidden"
         >
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
             {open ? (
@@ -129,9 +125,9 @@ const Navbar = () => {
       </div>
 
       {open && (
-        <div id="phone-menu" className="border-t border-cream/20 px-4 pt-2 pb-4 lg:hidden">
+        <div id="phone-menu" className="border-t border-line px-4 pt-2 pb-4 lg:hidden">
           <div className="flex flex-col gap-1">{links(menuLinkClass)}</div>
-          <div className="mt-3 flex items-center justify-between gap-4 border-t border-cream/20 px-3 pt-4">
+          <div className="mt-3 flex items-center justify-between gap-4 border-t border-line px-3 pt-4">
             {user ? (
               <>
                 <span>Signed in as {user.name.split(' ')[0]}</span>

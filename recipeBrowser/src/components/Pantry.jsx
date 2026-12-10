@@ -218,7 +218,7 @@ function Pantry() {
       <Navbar />
       <PageHeader
         icon="🧊"
-        title="Shared Fridge"
+        title="Shared Pantry"
         subtitle={`Everything in ${household?.name ?? 'your kitchen'}, and whose it is. Mark your food "free for anyone" so it gets eaten instead of thrown out.`}
       />
 
@@ -279,12 +279,12 @@ function Pantry() {
         </form>
 
         {error && <p className="mt-8 text-center text-lg">{error}</p>}
-        {!error && pantry === null && <p className="mt-8 text-center text-lg">Opening the fridge...</p>}
+        {!error && pantry === null && <p className="mt-8 text-center text-lg">Opening the pantry...</p>}
 
         {pantry?.length === 0 && (
           <div className="mt-8 rounded-3xl bg-white px-8 py-12 text-center shadow-md">
             <p className="text-5xl" aria-hidden="true">🧊</p>
-            <h2 className="mt-4 font-title text-3xl font-bold">The fridge is empty</h2>
+            <h2 className="mt-4 font-title text-3xl font-bold">The pantry is empty</h2>
             <p className="mx-auto mt-3 max-w-md text-lg">
               Add what you have, or tap the quick-add buttons above. Living with others?{' '}
               <Link to="/household" className="font-bold underline">

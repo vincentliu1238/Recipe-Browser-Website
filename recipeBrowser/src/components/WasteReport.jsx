@@ -51,13 +51,13 @@ export default function WasteReport() {
         <Tile
           label="Waste rate"
           value={`${last30.wasteRate}%`}
-          note={last30.used + last30.wasted > 0 ? 'of food that left the fridge was thrown out' : 'nothing logged yet'}
+          note={last30.used + last30.wasted > 0 ? 'of food that left the pantry was thrown out' : 'nothing logged yet'}
         />
       </div>
 
       {report.expiredInFridge > 0 && (
         <p className="mt-4 rounded-2xl bg-toast-dark px-5 py-3 font-bold text-white">
-          {report.expiredInFridge} {report.expiredInFridge === 1 ? 'thing in the fridge has' : 'things in the fridge have'} already
+          {report.expiredInFridge} {report.expiredInFridge === 1 ? 'thing in the pantry has' : 'things in the pantry have'} already
           expired. Check them and log them as used or thrown out.
         </p>
       )}
@@ -68,7 +68,7 @@ export default function WasteReport() {
         </h3>
         {nothingYet ? (
           <p className="mt-4">
-            Nothing logged in the last 8 weeks. Use the buttons in the fridge and this chart fills itself in.
+            Nothing logged in the last 8 weeks. Use the buttons in the pantry and this chart fills itself in.
           </p>
         ) : (
           <>

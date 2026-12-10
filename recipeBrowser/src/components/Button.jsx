@@ -1,7 +1,7 @@
 const variants = {
-  default: 'bg-graham text-chocolate hover:bg-toast',
+  default: 'bg-graham/45 text-chocolate hover:bg-graham',
   accent: 'bg-toast-dark text-white hover:bg-chocolate',
-  outline: 'border-2 border-chocolate bg-white text-chocolate hover:bg-chocolate hover:text-cream',
+  outline: 'border border-line bg-white text-chocolate hover:bg-graham/25',
 }
 
 
@@ -9,7 +9,7 @@ const Button = ({ children, className= "", variant="default", type="button", ...
   return (
     <button
     type={type}
-    className={`${variants[variant]} cursor-pointer rounded-full px-4 py-2 font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+    className={`${variants[variant]} cursor-pointer rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     {...props}
   >
       {children}

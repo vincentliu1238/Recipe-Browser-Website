@@ -31,26 +31,26 @@ export const MatchBar = ({ have, total }) => {
 // Recipes from the pantry search also carry have / missing / usesExpiring, which add a match bar
 const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', onDelete, showBookmark = true }) => {
   return (
-    <section id={id} className="mx-auto mt-12 w-full max-w-6xl px-4">
-      <h2 className="font-title text-3xl font-bold">{title}</h2>
-      {subtitle && <p className="mt-1 text-lg">{subtitle}</p>}
+    <section id={id} className="mx-auto mt-9 w-full max-w-6xl px-4 sm:px-6">
+      <h2 className="font-title text-3xl font-semibold tracking-tight">{title}</h2>
+      {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
 
-      {message && <p className="mt-6 rounded-2xl bg-white p-6 text-center text-lg shadow-sm">{message}</p>}
+      {message && <p role="status" className="mt-5 rounded-2xl border border-line bg-white p-6 text-center text-muted">{message}</p>}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {recipes.map((recipe) => {
           const matched = Array.isArray(recipe.missing) && Array.isArray(recipe.have)
           return (
             <article
               key={recipe._id}
-              className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-md transition hover:-translate-y-1 hover:shadow-lg"
+              className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-darker-graham"
             >
               <Link to={`/recipes/${recipe._id}`} className="relative block" tabIndex={-1} aria-hidden="true">
-                <div className="flex h-44 items-center justify-center bg-graham">
+                <div className="flex aspect-[2.3] items-center justify-center bg-graham/25">
                   {recipe.imageUrl ? (
-                    <img src={recipe.imageUrl} alt="" className="h-full w-full object-cover" />
+                    <img src={recipe.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <span className="text-6xl">{categoryIcon[recipe.category] ?? '🍽️'}</span>
+                    <span className="text-4xl">{categoryIcon[recipe.category] ?? '🍽️'}</span>
                   )}
                 </div>
                 {matched && recipe.usesExpiring?.length > 0 && (
@@ -61,13 +61,13 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
               </Link>
 
               <div className="flex flex-1 flex-col gap-2 p-5">
-                <h3 className="font-title text-xl font-bold">
-                  <Link to={`/recipes/${recipe._id}`} className="hover:text-toast">
+                <h3 className="font-title text-2xl leading-tight font-semibold">
+                  <Link to={`/recipes/${recipe._id}`} className="hover:text-toast-dark">
                     {recipe.title}
                   </Link>
                 </h3>
 
-                <p>
+                <p className="text-sm text-muted">
                   {capitalize(recipe.category)} · {recipe.cookTime} min · {recipe.ingredientCount ?? recipe.ingredients?.length}{' '}
                   ingredients
                 </p>
@@ -75,7 +75,7 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
                 {recipe.tags?.length > 0 && (
                   <ul className="flex flex-wrap gap-1" aria-label="Diet">
                     {recipe.tags.map((tag) => (
-                      <li key={tag} className="rounded-full bg-cream px-2 py-0.5 text-sm">
+                      <li key={tag} className="rounded-md bg-cream px-2 py-1 text-xs font-medium">
                         {capitalize(tag)}
                       </li>
                     ))}
@@ -115,7 +115,7 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
                   </p>
                 )}
 
-                <div className="mt-auto flex gap-2 pt-2">
+                {(showBookmark || onDelete) && <div className="mt-auto flex flex-wrap gap-2 pt-3">
                   {showBookmark && <BookmarkButton recipeId={recipe._id} />}
                   {onDelete && (
                     <button
@@ -126,7 +126,7 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
                       Delete
                     </button>
                   )}
-                </div>
+                </div>}
               </div>
             </article>
           )

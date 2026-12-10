@@ -546,7 +546,7 @@ try {
       { text: "Jordan paid Alex back $5.00", at: hoursAgo(8) },
       { text: "Jordan paid $4.50 for dish soap, split with the house", at: hoursAgo(4) },
       { text: "Maya cooked Chickpea Coconut Curry", at: hoursAgo(2) },
-      { text: "Maya left some Chickpea Coconut Curry in the fridge — free for anyone", at: hoursAgo(2) },
+      { text: "Maya left some Chickpea Coconut Curry in the pantry — free for anyone", at: hoursAgo(2) },
     ],
   });
 

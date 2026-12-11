@@ -1,3 +1,4 @@
+import Picture from './Picture'
 import { useEffect, useState } from "react";
 import { Link } from "react-router"
 import Recipes from "./Recipes"
@@ -36,7 +37,7 @@ function Bookmarks(){
         <div className="mx-auto mt-16 flex max-w-2xl flex-col items-center rounded-3xl bg-white px-8 py-12 text-center shadow-md">
             {/*Bookmark empty look */}
             <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-graham">
-                <span className="text-5xl">🔖</span>
+                <Picture name="bookmark" className="size-12" />
             </div>
 
             <h2 className="font-title text-3xl font-bold">
@@ -61,7 +62,7 @@ function Bookmarks(){
         <div className="pb-16">
             <Navbar />
             <PageHeader
-                icon="🔖"
+                icon="bookmark"
                 title="Saved Recipes"
                 subtitle="Recipes you want to come back to. Open one to check it against your pantry."
             />

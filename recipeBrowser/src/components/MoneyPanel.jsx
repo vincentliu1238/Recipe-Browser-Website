@@ -1,3 +1,4 @@
+import Picture from './Picture'
 import { useState } from 'react'
 import Button from './Button'
 import { money } from '../Filters'
@@ -77,7 +78,7 @@ export default function MoneyPanel() {
               Who owes whom
             </h3>
             {debts.length === 0 ? (
-              <p className="mt-2 rounded-2xl bg-white p-5 shadow-sm">Everyone's square. 🎉</p>
+              <p className="mt-2 rounded-2xl bg-white p-5 shadow-sm">Everyone's square. <Picture name="celebration" className="ml-1 inline-block size-5 align-[-0.2em]" /></p>
             ) : (
               <ul className="mt-3 flex flex-col gap-2">
                 {debts.map((debt) => (

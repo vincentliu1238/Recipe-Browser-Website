@@ -1,3 +1,4 @@
+import Picture from './Picture'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Navbar from './Navbar'
@@ -34,7 +35,7 @@ const PantryRow = ({ item, onRemove, onChange, onClaim }) => (
   <li className="rounded-2xl bg-white px-5 py-3 shadow-sm">
     <div className="flex flex-wrap items-center gap-3">
       <span className="min-w-32 flex-1 text-lg font-bold capitalize">
-        {item.leftover && <span aria-hidden="true">🍲 </span>}
+        {item.leftover && <Picture name="dinner" />}
         {item.name}
       </span>
 
@@ -42,7 +43,7 @@ const PantryRow = ({ item, onRemove, onChange, onClaim }) => (
 
       {item.warnings?.length > 0 && (
         <span className="rounded-full bg-berry px-3 py-1 text-sm font-bold text-white">
-          ⚠ {item.warnings.join(', ')}
+          <Picture name="warning" />{item.warnings.join(', ')}
         </span>
       )}
 
@@ -60,7 +61,7 @@ const PantryRow = ({ item, onRemove, onChange, onClaim }) => (
           </>
         ) : (
           <span className="text-sm">
-            <span aria-hidden="true">🔒</span> Ask {item.ownerName} first
+            <Picture name="lock" />Ask {item.ownerName} first
           </span>
         ))}
     </div>
@@ -217,7 +218,7 @@ function Pantry() {
     <div className="pb-24">
       <Navbar />
       <PageHeader
-        icon="🧊"
+        icon="pantry"
         title="Shared Pantry"
         subtitle={`Everything in ${household?.name ?? 'your kitchen'}, and whose it is. Mark your food "free for anyone" so it gets eaten instead of thrown out.`}
       />
@@ -283,7 +284,7 @@ function Pantry() {
 
         {pantry?.length === 0 && (
           <div className="mt-8 rounded-3xl bg-white px-8 py-12 text-center shadow-md">
-            <p className="text-5xl" aria-hidden="true">🧊</p>
+            <Picture name="pantry" className="mx-auto size-14" />
             <h2 className="mt-4 font-title text-3xl font-bold">The pantry is empty</h2>
             <p className="mx-auto mt-3 max-w-md text-lg">
               Add what you have, or tap the quick-add buttons above. Living with others?{' '}

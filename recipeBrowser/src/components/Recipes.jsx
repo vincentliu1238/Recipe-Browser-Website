@@ -1,6 +1,8 @@
+import Picture from './Picture'
 import { Link } from 'react-router'
 import BookmarkButton from './BookmarkButton'
-import { capitalize, categoryIcon } from '../Filters'
+import { capitalize, categoryPicture } from '../Filters'
+import { recipePhoto } from '../recipePhotos'
 
 // How much of the recipe the user already has
 export const MatchBar = ({ have, total }) => {
@@ -40,6 +42,7 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {recipes.map((recipe) => {
           const matched = Array.isArray(recipe.missing) && Array.isArray(recipe.have)
+          const photo = recipePhoto(recipe)
           return (
             <article
               key={recipe._id}
@@ -47,10 +50,10 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
             >
               <Link to={`/recipes/${recipe._id}`} className="relative block" tabIndex={-1} aria-hidden="true">
                 <div className="flex aspect-[2.3] items-center justify-center bg-graham/25">
-                  {recipe.imageUrl ? (
-                    <img src={recipe.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  {photo ? (
+                    <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <span className="text-4xl">{categoryIcon[recipe.category] ?? '🍽️'}</span>
+                    <Picture name={categoryPicture[recipe.category] ?? 'plate'} className="size-14" />
                   )}
                 </div>
                 {matched && recipe.usesExpiring?.length > 0 && (
@@ -94,13 +97,13 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
 
                 {recipe.myProblems?.length > 0 && (
                   <p className="rounded-xl bg-berry px-3 py-1 text-sm font-bold text-white">
-                    ⚠ Not for you: {recipe.myProblems.join(' · ')}
+                    <Picture name="warning" />Not for you: {recipe.myProblems.join(' · ')}
                   </p>
                 )}
 
                 {recipe.house?.notFor?.length > 0 && (
                   <p className="text-sm">
-                    <span aria-hidden="true">⚠ </span>
+                    <Picture name="warning" />
                     Not for{' '}
                     {recipe.house.notFor
                       .map((p) => `${p.name} (${p.problems.map((x) => x.split(':')[0]).join(', ')})`)
@@ -110,7 +113,7 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
 
                 {recipe.roommateHas?.length > 0 && (
                   <p className="text-sm">
-                    <span aria-hidden="true">🔒 </span>
+                    <Picture name="lock" />
                     {recipe.roommateHas.map((r) => `${r.ownerName} has ${r.ingredient}`).join(', ')}
                   </p>
                 )}

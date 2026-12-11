@@ -1,3 +1,4 @@
+import Picture from './Picture'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Navbar from './Navbar'
@@ -113,7 +114,7 @@ function ShoppingList() {
     <div className="pb-24">
       <Navbar />
       <PageHeader
-        icon="🛒"
+        icon="cart"
         title="House Shopping List"
         subtitle={`One list for everyone in ${household?.name ?? 'the house'}. Say "I'll get it" so two people don't buy the same thing.`}
       />
@@ -149,7 +150,7 @@ function ShoppingList() {
 
         {shopping?.length === 0 && (
           <div className="mt-8 rounded-3xl bg-white px-8 py-12 text-center shadow-md">
-            <p className="text-5xl" aria-hidden="true">📝</p>
+            <Picture name="list" className="mx-auto size-14" />
             <h2 className="mt-4 font-title text-3xl font-bold">Nothing to buy</h2>
             <p className="mx-auto mt-3 max-w-md text-lg">
               Open a recipe and press <strong>Add missing to the house list</strong>. Only things nobody in the house has

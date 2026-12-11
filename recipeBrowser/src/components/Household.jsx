@@ -1,3 +1,4 @@
+import Picture from './Picture'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import MoneyPanel from './MoneyPanel'
@@ -100,7 +101,7 @@ function Household() {
     <div className="pb-24">
       <Navbar />
       <PageHeader
-        icon="🏠"
+        icon="house"
         title={household?.name ?? 'Campfire'}
         subtitle="The people you share a pantry with. Everyone sees the same pantry and shopping list."
       >
@@ -231,7 +232,7 @@ function Household() {
                 {household.members.map((member, index) => (
                   <li key={member._id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white px-5 py-4 shadow-sm">
                     <span className="font-title text-2xl font-bold" aria-hidden="true">
-                      {index === 0 && household.members.length > 1 ? '🏆' : `${index + 1}.`}
+                      {index === 0 && household.members.length > 1 ? <Picture name="trophy" /> : `${index + 1}.`}
                     </span>
                     <span className="flex-1 text-lg font-bold">
                       {member.name}

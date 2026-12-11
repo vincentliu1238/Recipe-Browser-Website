@@ -1,3 +1,4 @@
+import Picture from './Picture'
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import Recipes from "./Recipes";
@@ -72,7 +73,7 @@ const Dashboard = () => {
     <section className="mx-auto mt-8 max-w-6xl px-4">
       <p className="font-bold uppercase tracking-wide">
         <Link to="/household" className="hover:text-toast">
-          🏠 {household?.name ?? "Your kitchen"}
+          <Picture name="house" />{household?.name ?? "Your kitchen"}
           {household &&
             ` · ${roommates === 0 ? "just you" : `you + ${roommates} ${roommates === 1 ? "roommate" : "roommates"}`}`}
         </Link>
@@ -138,14 +139,14 @@ const Dashboard = () => {
               >
                 <div className="flex-1">
                   <p className="text-lg font-bold capitalize">
-                    {item.leftover && <span aria-hidden="true">🍲 </span>}
+                    {item.leftover && <Picture name="dinner" />}
                     {item.name}
                   </p>
                   <p className="text-sm">
                     from {item.ownerName}
                     {item.warnings.length > 0 && (
                       <strong className="ml-1 text-berry">
-                        ⚠ {item.warnings.join(", ")}
+                        <Picture name="warning" />{item.warnings.join(", ")}
                       </strong>
                     )}
                   </p>
@@ -196,9 +197,7 @@ const Dashboard = () => {
 
       {pantry?.length === 0 && (
         <div className="mt-8 rounded-3xl bg-white px-8 py-12 text-center shadow-md">
-          <p className="text-5xl" aria-hidden="true">
-            🧊
-          </p>
+          <Picture name="pantry" className="mx-auto size-14" />
           <h2 className="mt-4 font-title text-3xl font-bold">
             The pantry is empty
           </h2>

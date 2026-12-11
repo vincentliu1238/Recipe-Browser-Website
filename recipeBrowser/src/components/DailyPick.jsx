@@ -1,7 +1,9 @@
+import Picture from './Picture'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
-import { categoryIcon } from '../Filters'
+import { categoryPicture } from '../Filters'
+import { recipePhoto } from '../recipePhotos'
 
 // One featured recipe a day, shown above the full list
 const DailyPick = () => {
@@ -14,17 +16,16 @@ const DailyPick = () => {
   }, [])
 
   if (!recipe) return null
+  const photo = recipePhoto(recipe)
 
   return (
     <section className="mx-auto mt-6 max-w-6xl px-4 sm:px-6" aria-labelledby="daily-pick">
       <div className="flex items-center gap-4 rounded-2xl border border-line bg-white p-3 sm:gap-5">
         <div className="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-graham/30 sm:size-24">
-          {recipe.imageUrl ? (
-            <img src={recipe.imageUrl} alt="" className="h-full w-full object-cover" />
+          {photo ? (
+            <img src={photo} alt="" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-3xl sm:text-4xl" aria-hidden="true">
-              {categoryIcon[recipe.category] ?? '🍽️'}
-            </span>
+            <Picture name={categoryPicture[recipe.category] ?? 'plate'} className="size-10 sm:size-14" />
           )}
         </div>
 

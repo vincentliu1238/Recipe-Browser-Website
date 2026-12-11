@@ -1,8 +1,9 @@
+import Picture from './Picture'
 const PageHeader = ({ icon, title, subtitle, children }) => (
   <header className="mx-auto mt-8 flex max-w-6xl flex-wrap items-end gap-4 px-4 sm:mt-12 sm:px-6">
     {icon && (
-      <span className="hidden h-12 w-12 shrink-0 items-center justify-center self-center rounded-xl border border-line bg-white text-xl sm:flex" aria-hidden="true">
-        {icon}
+      <span className="hidden h-12 w-12 shrink-0 items-center justify-center self-center rounded-xl border border-line bg-white sm:flex" aria-hidden="true">
+        <Picture name={icon} className="size-7" />
       </span>
     )}
     {/* basis keeps the text readable: buttons wrap below it on phones instead of squeezing it */}

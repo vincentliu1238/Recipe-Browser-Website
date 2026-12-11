@@ -1,3 +1,4 @@
+import Picture from './Picture'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Navbar from './Navbar'
@@ -5,7 +6,8 @@ import Button from './Button'
 import BookmarkButton from './BookmarkButton'
 import { MatchBar } from './Recipes'
 import { api } from '../api'
-import { capitalize, categoryIcon } from '../Filters'
+import { capitalize, categoryPicture } from '../Filters'
+import { recipePhoto } from '../recipePhotos'
 import { useAuth } from '../context/useAuth'
 import { useKitchen } from '../context/useKitchen'
 import { useToast } from '../context/useToast'
@@ -82,7 +84,7 @@ const CookPanel = ({ recipe, matches, onClose }) => {
             onChange={(e) => setKeepLeftovers(e.target.checked)}
             className="h-5 w-5 accent-chocolate"
           />
-          🍲 There are leftovers: put them in the pantry (good for 3 days)
+          <Picture name="dinner" className="size-5 shrink-0" /> There are leftovers: put them in the pantry (good for 3 days)
         </label>
         {keepLeftovers && (
           <label className="ml-8 mt-2 flex cursor-pointer items-center gap-3">
@@ -139,7 +141,8 @@ const WhoCanEat = ({ recipeId }) => {
                 <span
                   className={`rounded-full px-3 py-1 text-sm font-bold text-white ${person.problems.length ? 'bg-berry' : 'bg-leaf'}`}
                 >
-                  {person.problems.length ? '⚠ Not for' : '✓ Fine for'} {person.me ? 'you' : person.name}
+                  <Picture name={person.problems.length ? 'warning' : 'check'} />
+                  {person.problems.length ? 'Not for' : 'Fine for'} {person.me ? 'you' : person.name}
                 </span>
                 {person.problems.length > 0 && <span className="text-sm">{person.problems.join(' · ')}</span>}
               </li>
@@ -188,6 +191,8 @@ const RecipeDetail = () => {
     }
   }, [id])
 
+  const photo = recipe ? recipePhoto(recipe) : ''
+
   // For each ingredient: where it would come from in the shared fridge
   const rows =
     recipe?.ingredients.map((ingredient) => ({
@@ -234,12 +239,10 @@ const RecipeDetail = () => {
         {recipe && (
           <article className="mt-6 overflow-hidden rounded-3xl bg-white shadow-lg">
             <div className="flex h-48 items-center justify-center bg-graham sm:h-64">
-              {recipe.imageUrl ? (
-                <img src={recipe.imageUrl} alt={recipe.title} className="h-full w-full object-cover" />
+              {photo ? (
+                <img src={photo} alt={recipe.title} className="h-full w-full object-cover" />
               ) : (
-                <span className="text-8xl" aria-hidden="true">
-                  {categoryIcon[recipe.category] ?? '🍽️'}
-                </span>
+                <Picture name={categoryPicture[recipe.category] ?? 'plate'} className="size-24 sm:size-32" />
               )}
             </div>
 
@@ -273,7 +276,7 @@ const RecipeDetail = () => {
                   <MatchBar have={rows.filter(haveIt).length} total={rows.length} />
                   {askFor.length > 0 && (
                     <p className="mt-3">
-                      <span aria-hidden="true">🔒 </span>
+                      <Picture name="lock" />
                       {askFor.map((r) => `${r.item.ownerName} has ${r.ingredient.name}`).join(', ')}. Ask before you use it,
                       or they can mark it free in the pantry.
                     </p>

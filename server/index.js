@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -15,7 +14,7 @@ import householdRoutes from "./routes/household.js";
 const {
   MONGO_URI,
   JWT_SECRET,
-  CLIENT_ORIGIN = "http://localhost:5173",
+  CLIENT_ORIGIN,
 } = process.env;
 
 const app = express();

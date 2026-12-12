@@ -75,7 +75,7 @@ export default function MoneyPanel() {
         <>
           <section className="mt-6" aria-labelledby="who-owes">
             <h3 id="who-owes" className="font-title text-xl font-bold">
-              Who owes whom
+              Who owes who
             </h3>
             {debts.length === 0 ? (
               <p className="mt-2 rounded-2xl bg-white p-5 shadow-sm">Everyone's square. <Picture name="celebration" className="ml-1 inline-block size-5 align-[-0.2em]" /></p>
@@ -130,7 +130,7 @@ export default function MoneyPanel() {
                 Split it
               </Button>
             </div>
-            <p className="mt-2 text-sm">Split equally between all {household.members.length} people in the house.</p>
+            <p className="mt-2 text-sm">Split equally between all {household.members.length} people in the camp.</p>
             {formError && (
               <p role="alert" className="mt-2 font-bold text-berry">
                 {formError}

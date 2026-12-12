@@ -147,7 +147,7 @@ const Dashboard = () => {
             Hey {firstName}, what's cooking?
           </h1>
         </div>
-        <Link to="/recipes" className="rounded-xl bg-toast-dark px-5 py-3 font-semibold text-white hover:bg-chocolate">
+        <Link to="/recipes" className="mt-6 rounded-xl bg-toast-dark px-5 py-3 font-semibold text-white hover:bg-chocolate">
           Browse all recipes &rarr;
         </Link>
       </header>
@@ -213,8 +213,7 @@ const Dashboard = () => {
             The pantry is empty
           </h2>
           <p className="mx-auto mt-3 max-w-md text-lg">
-            Add what you have and we'll show you meals you can make without
-            going to the shop.
+            Add what you have and we'll show you meals you can make
           </p>
           <Link
             to="/pantry"

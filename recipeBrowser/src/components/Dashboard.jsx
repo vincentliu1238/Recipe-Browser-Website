@@ -9,20 +9,80 @@ import { useKitchen } from "../context/useKitchen";
 import { useToast } from "../context/useToast";
 import { expiryLabel, expiryTone } from "../match";
 
-const Stat = ({ value, label }) => (
-  <div className="rounded-3xl bg-white p-5 text-center shadow-md">
-    <p className="font-title text-4xl font-bold">{value}</p>
-    <p className="mt-1">{label}</p>
-  </div>
-);
+function Suggestions({ group }) {
+  const [expanded, setExpanded] = useState(false);
+  const { id, title, items } = group;
+  const remaining = items.length - 4;
+
+  return (
+    <>
+      <Recipes
+        embedded
+        title={title}
+        recipes={expanded ? items : items.slice(0, 4)}
+        subtitle={id === "almost" ? "Missing just one or two ingredients." : undefined}
+      />
+      {remaining > 0 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="mx-auto mt-4 block cursor-pointer rounded-xl px-4 py-2 font-semibold text-toast-dark hover:bg-white"
+        >
+          {expanded ? "Show fewer" : `Show ${remaining} more`}
+        </button>
+      )}
+    </>
+  );
+}
+
+function ExpiringBanner({ items }) {
+  const [expanded, setExpanded] = useState(false);
+  const preview = 4;
+
+  return (
+    <section
+      aria-labelledby="expiring-title"
+      className="mt-5 flex flex-col gap-3 rounded-2xl border border-graham bg-graham/40 p-4 sm:flex-row sm:items-start sm:gap-5 sm:px-5"
+    >
+      <h2 id="expiring-title" className="flex shrink-0 items-center gap-2 font-title text-xl font-bold">
+        <Picture name="warning" className="size-5" />
+        Expiring Soon ({items.length})
+      </h2>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <ul id="expiring-items" className="flex flex-wrap gap-2 text-sm">
+          {(expanded ? items : items.slice(0, preview)).map((item) => (
+            <li key={item._id} className="rounded-lg bg-white px-3 py-1.5">
+              <span className="font-semibold capitalize">{item.name}</span>
+              {!item.mine && <span className="text-muted"> ({item.ownerName})</span>}
+              <span className="text-muted"> · {expiryLabel(item.expiresOn)}</span>
+            </li>
+          ))}
+        </ul>
+        {items.length > preview && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls="expiring-items"
+            onClick={() => setExpanded(!expanded)}
+            className="cursor-pointer px-2 py-1 text-sm font-semibold underline underline-offset-4"
+          >
+            {expanded ? "Show fewer" : `Show ${items.length - preview} more`}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
 
 // The logged-in home screen: what's in the shared fridge and what you can cook from it
 const Dashboard = () => {
   const { user } = useAuth();
-  const { pantry, household, claimPantryItem } = useKitchen();
+  const { pantry, household, claimPantryItem, error: kitchenError } = useKitchen();
   const showToast = useToast();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [selection, setSelection] = useState(null);
   const [forEveryone, setForEveryone] = useState(false);
 
   // Re-rank whenever the fridge changes (items added, taken, cooked or bought)
@@ -69,129 +129,80 @@ const Dashboard = () => {
     user.stats ?? { mealsCooked: 0, itemsUsed: 0, itemsSaved: 0 };
   const roommates = (household?.members.length ?? 1) - 1;
 
+  const groups = [
+    { id: "ready", title: "Ready to cook", items: ready },
+    { id: "almost", title: "Almost there", items: almost },
+  ];
+  const current = groups.find((group) => group.id === selection && group.items.length)
+    ?? groups.find((group) => group.items.length);
+
   return (
-    <section className="mx-auto mt-8 max-w-6xl px-4">
-      <p className="font-bold uppercase tracking-wide">
-        <Link to="/household" className="hover:text-toast">
-          <Picture name="house" />{household?.name ?? "Your kitchen"}
-          {household &&
-            ` · ${roommates === 0 ? "just you" : `you + ${roommates} ${roommates === 1 ? "roommate" : "roommates"}`}`}
-        </Link>
-      </p>
-      <h1 className="mt-2 font-title text-4xl font-bold">
-        Hi {firstName}, what's for dinner?
-      </h1>
-      <p className="mt-2 text-lg">
-        {data
-          ? `You can cook with ${data.usableCount} ${data.usableCount === 1 ? "thing" : "things"} in the pantry: yours, plus anything marked free.`
-          : "Checking the pantry..."}{" "}
-        <Link to="/pantry" className="font-bold underline hover:text-toast">
-          Open the pantry
-        </Link>
-      </p>
-
-      {household && roommates === 0 && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-chocolate p-6 text-cream">
-          <p className="text-lg">
-            <strong>Live with other people?</strong> Invite them with code{" "}
-            <span className="rounded-lg bg-cream px-2 py-1 font-mono font-bold text-chocolate">
-              {household.inviteCode}
-            </span>{" "}
-            so you can share food instead of wasting it.
-          </p>
-          <Link
-            to="/household"
-            className="rounded-full bg-graham px-5 py-2 font-bold text-chocolate hover:bg-toast"
-          >
-            Invite roommates
+    <main className="page-shell mt-7 sm:mt-10">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <Link to="/household" className="text-sm font-semibold text-toast-dark hover:underline">
+            <Picture name="house" />{household?.name ?? "Your kitchen"}
           </Link>
+          <h1 className="mt-2 font-title text-[clamp(2rem,4vw,3.25rem)] leading-tight font-bold tracking-tight">
+            Hi {firstName}, what's for dinner?
+          </h1>
         </div>
+        <Link to="/recipes" className="rounded-xl bg-toast-dark px-5 py-3 font-semibold text-white hover:bg-chocolate">
+          Browse all recipes &rarr;
+        </Link>
+      </header>
+
+      {data?.expiring.length > 0 && <ExpiringBanner items={data.expiring} />}
+
+      {(error || kitchenError) && <p role="alert" className="mt-6 text-berry">{error || kitchenError}</p>}
+      {!error && !kitchenError && !data && pantry?.length !== 0 && (
+        <p role="status" className="mt-6 text-muted">Checking the pantry...</p>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Stat value={stats.itemsSaved} label="items you saved from the bin" />
-        <Stat
-          value={stats.mealsCooked}
-          label="meals you cooked from the pantry"
-        />
-        <Stat
-          value={household?.totals.saved ?? "–"}
-          label="saved by the whole house"
-        />
-      </div>
-
-      {error && <p className="mt-8 text-center text-lg">{error}</p>}
-
-      {data?.freeFromOthers.length > 0 && (
-        <section className="mt-10" aria-labelledby="free-food">
-          <h2 id="free-food" className="font-title text-3xl font-bold">
-            Free in the pantry
-          </h2>
-          <p className="mt-1 text-lg">
-            Your roommates said anyone can have these. Take them before they go
-            off.
-          </p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-            {data.freeFromOthers.map((item) => (
-              <li
-                key={item._id}
-                className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm"
-              >
-                <div className="flex-1">
-                  <p className="text-lg font-bold capitalize">
-                    {item.leftover && <Picture name="dinner" />}
-                    {item.name}
-                  </p>
-                  <p className="text-sm">
-                    from {item.ownerName}
-                    {item.warnings.length > 0 && (
-                      <strong className="ml-1 text-berry">
-                        <Picture name="warning" />{item.warnings.join(", ")}
-                      </strong>
-                    )}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${expiryTone(item.expiresOn)}`}
-                >
-                  {expiryLabel(item.expiresOn)}
-                </span>
-                <Button variant="accent" onClick={() => take(item)}>
-                  Take
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {data?.expiring.length > 0 && (
-        <div
-          className="mt-8 rounded-3xl bg-toast-dark p-6 text-white"
-          role="note"
-        >
-          <p className="text-lg font-bold">
-            Going off soon (that you can use):
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {data.expiring.map((item) => (
-              <li
-                key={item._id}
-                className="rounded-full bg-white px-3 py-1 font-bold capitalize text-chocolate"
-              >
-                {item.name}
-                {!item.mine && (
-                  <span className="font-normal normal-case">
-                    {" "}
-                    ({item.ownerName}'s)
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3">
-            Recipes that use them are marked “Uses up” below.
-          </p>
+      {pantry?.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2 border-y border-line py-3 text-sm">
+          <Link to="/pantry" className="font-semibold hover:text-toast-dark hover:underline">
+            <Picture name="pantry" />Open pantry
+            {data && <span className="font-normal text-muted"> ({data.usableCount} available)</span>}
+          </Link>
+          {data?.freeFromOthers.length > 0 && (
+            <details className="open:basis-full">
+              <summary className="w-fit cursor-pointer font-semibold text-leaf">
+                Free to take ({data.freeFromOthers.length})
+              </summary>
+              <ul className="divide-y divide-line">
+                {data.freeFromOthers.map((item) => (
+                  <li
+                    key={item._id}
+                    className="flex flex-wrap items-center gap-3 py-3"
+                  >
+                    <div className="min-w-28 flex-1">
+                      <p className="text-lg font-bold capitalize">
+                        {item.leftover && <Picture name="dinner" />}
+                        {item.name}
+                      </p>
+                      <p className="text-sm">
+                        from {item.ownerName}
+                        {item.warnings.length > 0 && (
+                          <strong className="ml-1 text-berry">
+                            <Picture name="warning" />{item.warnings.join(", ")}
+                          </strong>
+                        )}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-bold ${expiryTone(item.expiresOn)}`}
+                    >
+                      {expiryLabel(item.expiresOn)}
+                    </span>
+                    <Button variant="accent" onClick={() => take(item)}>
+                      Take
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
 
@@ -215,76 +226,72 @@ const Dashboard = () => {
       )}
 
       {pantry?.length > 0 && data && (
-        <>
-          {(data.hasDiets || roommates > 0) && (
-            <div className="mt-10 flex flex-wrap items-center gap-4 rounded-3xl bg-white p-5 shadow-sm">
-              <label className="flex cursor-pointer items-center gap-3 font-bold">
-                <input
-                  type="checkbox"
-                  checked={forEveryone}
-                  onChange={(e) => setForEveryone(e.target.checked)}
-                  className="h-5 w-5 accent-leaf"
-                />
-                Cook for everyone: only meals the whole house can eat
-              </label>
-              <span className="text-sm">
-                {hiddenForMe > 0 &&
-                  `${hiddenForMe} ${hiddenForMe === 1 ? "recipe" : "recipes"} hidden because of your diet. `}
-                <Link to="/household?tab=diets" className="font-bold underline">
+        <section className="mt-7" aria-label="Pantry recipes">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            {current && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Recipe matches">
+                {groups.map(({ id, title, items }) => (
+                  <button key={id} type="button" aria-pressed={current.id === id}
+                    disabled={!items.length} onClick={() => setSelection(id)}
+                    className="cursor-pointer rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-darker-graham disabled:cursor-default disabled:opacity-60 aria-pressed:bg-chocolate aria-pressed:text-cream">
+                    {title} ({items.length})
+                  </button>
+                ))}
+              </div>
+            )}
+            {(data.hasDiets || roommates > 0) && (
+              <div className="flex flex-wrap items-center gap-4 text-sm">
+                <label className="flex cursor-pointer items-center gap-2 font-semibold">
+                  <input type="checkbox" checked={forEveryone} onChange={(e) => setForEveryone(e.target.checked)}
+                    className="size-5 accent-leaf" />
+                  Cook for everyone
+                </label>
+                <Link to="/household?tab=diets" className="text-toast-dark underline underline-offset-4">
                   Diets & allergies
                 </Link>
-              </span>
-            </div>
-          )}
-          <Recipes
-            title="Ready to cook"
-            subtitle="Everything you need is yours or free to use."
-            recipes={ready.slice(0, 6)}
-            message={
-              ready.length === 0
-                ? 'Nothing you can make right now. Check "Almost there" below.'
-                : ""
-            }
-          />
-          <Recipes
-            title="Almost there"
-            subtitle="Missing one or two things. A roommate might have them, or add them to the house list."
-            recipes={almost.slice(0, 6)}
-            message={
-              almost.length === 0
-                ? "No close matches. Try adding a few more things to the pantry."
-                : ""
-            }
-          />
-        </>
-      )}
-
-      {household?.activity.length > 0 && (
-        <section className="mt-12" aria-labelledby="recent">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="recent" className="font-title text-3xl font-bold">
-              In the house lately
-            </h2>
-            <Link
-              to="/household"
-              className="font-bold underline hover:text-toast"
-            >
-              See everything
-            </Link>
+              </div>
+            )}
           </div>
-          <ul className="mt-3 flex flex-col gap-2">
-            {household.activity.slice(0, 4).map((entry, index) => (
-              <li
-                key={index}
-                className="rounded-2xl bg-white px-5 py-3 shadow-sm"
-              >
-                {entry.text}
-              </li>
-            ))}
-          </ul>
+          {hiddenForMe > 0 && (
+            <p className="mt-2 text-sm text-muted">{hiddenForMe} {hiddenForMe === 1 ? "recipe" : "recipes"} hidden because of your diet.</p>
+          )}
+          {current ? (
+            <Suggestions key={current.id} group={current} />
+          ) : (
+            <p role="status" className="mt-5 rounded-xl bg-white p-5">
+              No matches yet. Try adding more ingredients to your pantry.
+            </p>
+          )}
         </section>
       )}
-    </section>
+
+      {household && (
+        <section className="mt-9 border-t border-line pt-5" aria-label="Campfire updates">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-title text-2xl font-semibold">{household.name}</h2>
+            <Link to="/household" className="text-sm font-semibold text-toast-dark hover:underline">
+              {roommates ? "View Campfire" : "Invite roommates"} &rarr;
+            </Link>
+          </div>
+          {!roommates && <p className="mt-2">Invite code <strong className="font-mono">{household.inviteCode}</strong></p>}
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <li><strong>{stats.itemsSaved}</strong> items saved by you</li>
+            <li><strong>{stats.mealsCooked}</strong> meals cooked by you</li>
+            <li><strong>{household.totals.saved}</strong> items saved by the house</li>
+          </ul>
+          {household.activity.length > 0 && (
+            <details className="mt-4 text-sm">
+              <summary className="w-fit cursor-pointer font-semibold">Recent activity</summary>
+              <ul className="mt-2 divide-y divide-line">
+                {household.activity.slice(0, 4).map((entry, index) => (
+                  <li key={index} className="py-2">{entry.text}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
+    </main>
   );
 };
 

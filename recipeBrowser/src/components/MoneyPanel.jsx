@@ -103,14 +103,14 @@ export default function MoneyPanel() {
             <h3 className="font-title text-xl font-bold">Add a shared cost</h3>
             <p className="mt-1">Bought something for everyone that wasn't on the list? Split it here.</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-              <label className="flex flex-1 flex-col gap-1">
+              <label className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="font-bold">What was it?</span>
                 <input
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="e.g. dish soap"
                   maxLength={120}
-                  className="rounded-full border-2 border-graham px-4 py-2 focus:outline-none focus:ring-2 focus:ring-toast"
+                  className="rounded-full border-2 border-darker-graham px-4 py-2"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -122,7 +122,7 @@ export default function MoneyPanel() {
                     onChange={(e) => setAmount(e.target.value)}
                     inputMode="decimal"
                     placeholder="0.00"
-                    className="w-28 rounded-full border-2 border-graham px-4 py-2 focus:outline-none focus:ring-2 focus:ring-toast"
+                    className="w-28 rounded-full border-2 border-darker-graham px-4 py-2"
                   />
                 </span>
               </label>

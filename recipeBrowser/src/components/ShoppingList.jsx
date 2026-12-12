@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import Picture from './Picture'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -113,14 +114,14 @@ function ShoppingList() {
   return (
     <div className="pb-24">
       <Navbar />
-      <PageHeader
+      <PageHeader compact
         icon="cart"
         title="House Shopping List"
         subtitle={`One list for everyone in ${household?.name ?? 'the house'}. Say "I'll get it" so two people don't buy the same thing.`}
       />
 
-      <main className="mx-auto max-w-3xl px-4">
-        <form onSubmit={handleAdd} className="mt-8 flex flex-col gap-2 rounded-3xl bg-white p-6 shadow-md" noValidate>
+      <main className="page-shell max-w-4xl">
+        <form onSubmit={handleAdd} className="mt-8 flex flex-col gap-2 rounded-3xl bg-white p-4 shadow-md sm:p-6" noValidate>
           <label htmlFor="shopping-name" className="font-bold">
             Add something the house needs
           </label>
@@ -132,7 +133,7 @@ function ShoppingList() {
               placeholder="e.g. dish soap"
               maxLength={80}
               aria-invalid={Boolean(formError)}
-              className="min-w-0 flex-1 rounded-full border-2 border-graham px-4 py-2 focus:outline-none focus:ring-2 focus:ring-toast"
+              className="min-w-0 flex-1 rounded-full border-2 border-darker-graham px-4 py-2"
             />
             <Button type="submit" variant="accent" disabled={busy}>
               Add
@@ -146,7 +147,7 @@ function ShoppingList() {
         </form>
 
         {error && <p className="mt-8 text-center text-lg">{error}</p>}
-        {!error && shopping === null && <p className="mt-8 text-center text-lg">Loading the list...</p>}
+        {!error && shopping === null && <Loading label="Loading the list..." />}
 
         {shopping?.length === 0 && (
           <div className="mt-8 rounded-3xl bg-white px-8 py-12 text-center shadow-md">
@@ -192,7 +193,7 @@ function ShoppingList() {
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex flex-col gap-1">
                 <span className="font-bold">
-                  What did you pay? <span className="font-normal">(optional)</span>
+                  How much did you pay? <span className="font-normal">(optional)</span>
                 </span>
                 <span className="flex items-center gap-1">
                   <span aria-hidden="true">$</span>
@@ -202,14 +203,14 @@ function ShoppingList() {
                     inputMode="decimal"
                     placeholder="0.00"
                     aria-invalid={Boolean(payError)}
-                    className="w-32 rounded-full border-2 border-graham px-4 py-2 focus:outline-none focus:ring-2 focus:ring-toast"
+                    className="w-32 rounded-full border-2 border-darker-graham px-4 py-2"
                   />
                 </span>
               </label>
               {sharedHouse && (
                 <label className="flex cursor-pointer items-center gap-2 pb-2">
                   <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} className="h-5 w-5 accent-leaf" />
-                  Split with the house (the food becomes free for everyone)
+                  Split with the camp
                 </label>
               )}
             </div>

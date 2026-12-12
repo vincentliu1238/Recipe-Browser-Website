@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import Loading from './Loading'
 import Navbar from './Navbar'
 import Landing from './Landing'
 import Dashboard from './Dashboard'
@@ -13,18 +13,7 @@ function Home() {
     <div className="pb-16">
       <Navbar />
 
-      {loading ? <p className="mt-20 text-center text-xl">Loading...</p> : user ? <Dashboard /> : <Landing />}
-
-      {!loading && user && (
-        <div className="mt-14 text-center">
-          <Link
-            to="/recipes"
-            className="inline-block rounded-full bg-toast-dark px-6 py-3 text-lg font-bold text-white hover:bg-chocolate"
-          >
-            Browse all recipes →
-          </Link>
-        </div>
-      )}
+      {loading ? <Loading label="Loading..." /> : user ? <Dashboard /> : <Landing />}
     </div>
   )
 }

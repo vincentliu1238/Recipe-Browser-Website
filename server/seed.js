@@ -457,7 +457,7 @@ const ROOMMATES = [
     email: "jordan@smores.test",
     name: "Jordan Lee",
     stats: { mealsCooked: 2, itemsUsed: 5, itemsSaved: 1 },
-    diet: { tags: [], allergies: ["nuts"] },
+    diet: { tags: [], allergies: ["peanuts", "tree nuts"] },
     food: [
       ["chicken breast", 1, false],
       ["carrots", 6, true],
@@ -512,7 +512,7 @@ try {
   // Start the demo household from scratch
   await Household.deleteMany({ members: { $in: people.map((p) => p._id) } });
   const household = new Household({
-    name: "Apt 4B",
+    name: "Camp 1",
     inviteCode: "APT4BX",
     members: people.map((p) => p._id),
     pantry: ROOMMATES.flatMap((mate, i) =>
@@ -575,7 +575,7 @@ try {
   }
 
   console.log(`Recipes: ${added} added, ${samples.length - added} already there.`);
-  console.log(`Household "Apt 4B" (invite code APT4BX) with ${people.map((p) => p.name).join(", ")}`);
+  console.log(`Household "${household.name}" (invite code ${household.inviteCode}) with ${people.map((p) => p.name).join(", ")}`);
   console.log(`Logins (password ${DEMO_PASSWORD}): ${people.map((p) => p.email).join(", ")}`);
 } catch (err) {
   console.error("Seeding failed:", err.message);

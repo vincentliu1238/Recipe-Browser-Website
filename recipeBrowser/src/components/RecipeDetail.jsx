@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import Picture from './Picture'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -131,7 +132,7 @@ const WhoCanEat = ({ recipeId }) => {
   return (
     <section className="mt-6 rounded-3xl border-2 border-graham p-5" aria-labelledby="who-can-eat">
       <h2 id="who-can-eat" className="font-title text-xl font-bold">
-        Who can eat this?
+          Diet & allergy checks
       </h2>
       {anyDiets ? (
         <>
@@ -142,7 +143,7 @@ const WhoCanEat = ({ recipeId }) => {
                   className={`rounded-full px-3 py-1 text-sm font-bold text-white ${person.problems.length ? 'bg-berry' : 'bg-leaf'}`}
                 >
                   <Picture name={person.problems.length ? 'warning' : 'check'} />
-                  {person.problems.length ? 'Not for' : 'Fine for'} {person.me ? 'you' : person.name}
+                  {person.problems.length ? 'Flagged for' : 'No matches flagged for'} {person.me ? 'you' : person.name}
                 </span>
                 {person.problems.length > 0 && <span className="text-sm">{person.problems.join(' · ')}</span>}
               </li>
@@ -228,17 +229,17 @@ const RecipeDetail = () => {
     <div className="pb-16">
       <Navbar />
 
-      <main className="mx-auto mt-10 max-w-4xl px-4">
-        <Link to="/recipes" className="font-bold underline hover:text-toast">
+      <main className="mx-auto mt-6 max-w-5xl px-4 sm:mt-10 sm:px-6">
+        <Link to="/recipes" className="font-bold underline hover:text-toast-dark">
           ← Back to recipes
         </Link>
 
         {error && <p className="mt-10 text-center text-xl">{error}</p>}
-        {!error && !recipe && <p className="mt-10 text-center text-xl">Loading...</p>}
+        {!error && !recipe && <Loading label="Loading..." />}
 
         {recipe && (
           <article className="mt-6 overflow-hidden rounded-3xl bg-white shadow-lg">
-            <div className="flex h-48 items-center justify-center bg-graham sm:h-64">
+            <div className="flex h-[clamp(12rem,35vw,24rem)] items-center justify-center bg-graham">
               {photo ? (
                 <img src={photo} alt={recipe.title} className="h-full w-full object-cover" />
               ) : (
@@ -246,7 +247,7 @@ const RecipeDetail = () => {
               )}
             </div>
 
-            <div className="p-6 sm:p-8">
+            <div className="p-4 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <h1 className="font-title text-3xl font-bold sm:text-4xl">{recipe.title}</h1>

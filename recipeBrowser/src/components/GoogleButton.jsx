@@ -1,6 +1,6 @@
 const GoogleButton =() =>{
     return (
-        <button className="mt-4 w-full flex items-center justify-center gap-3 border border-graham rounded-lg py-3 font-semibold hover:bg-cream transition">
+        <button className="mt-4 w-full flex items-center justify-center gap-3 border border-darker-graham rounded-lg py-3 font-semibold hover:bg-cream transition">
             <img
                 src="/google.png"
                 alt="Google"

@@ -5,7 +5,7 @@ import Button from './Button'
 import { useAuth } from '../context/useAuth'
 
 const inputClass =
-  'border-graham w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast'
+  'border-darker-graham w-full border rounded-lg px-4 py-3'
 
 const Signup = () => {
   const { signup } = useAuth()
@@ -111,12 +111,12 @@ const Signup = () => {
         </div>
 
         {error && (
-          <p role="alert" className="mb-4 text-center font-semibold text-red-700">
+          <p role="alert" className="mb-4 text-center font-semibold text-berry">
             {error}
           </p>
         )}
 
-        <Button type="submit" disabled={submitting} className="w-full py-3">
+        <Button variant="accent" type="submit" disabled={submitting} className="w-full py-3">
           {submitting ? 'Creating account...' : 'Create Account'}
         </Button>
       </form>
@@ -125,7 +125,7 @@ const Signup = () => {
 
       <p className="mt-6 text-center text-sm">
         Already have an account?{' '}
-        <Link to="/login" className="font-bold underline hover:text-toast">
+        <Link to="/login" className="font-bold underline hover:text-toast-dark">
           Log in
         </Link>
       </p>

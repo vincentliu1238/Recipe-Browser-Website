@@ -1,15 +1,58 @@
 import { useState } from 'react'
-import { allergyOptions, capitalize, dietTags } from '../Filters'
+import { allergyLabel, allergyOptions, capitalize, dietTags } from '../Filters'
 import { useAuth } from '../context/useAuth'
 import { useToast } from '../context/useToast'
 import Button from './Button'
 
 const groups = [
-  { key: 'tags', label: 'Diet', options: dietTags },
-  { key: 'allergies', label: 'Allergies', options: allergyOptions },
+  { key: 'tags', label: 'Diet', options: dietTags, format: capitalize },
+  { key: 'allergies', label: 'Allergies', options: allergyOptions, format: allergyLabel },
 ]
 
-export default function DietPanel() {
+export default function DietPanel({ members }) {
+  const roommates = members.filter((member) => !member.me)
+
+  return (
+    <>
+      <MyPreferences />
+      <section className="mt-8" aria-labelledby="roommate-preferences">
+        <h2 id="roommate-preferences" className="font-title text-2xl font-semibold">
+          Roommates’ diets & allergies
+        </h2>
+        {roommates.length === 0 ? (
+          <p className="mt-2 text-muted">Roommates’ preferences will appear here when they join your Campfire.</p>
+        ) : (
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {roommates.map(({ _id, name, diet }) => (
+              <li key={_id} className="rounded-2xl border border-line bg-white p-5">
+                <h3 className="font-title text-xl font-semibold">{name}</h3>
+                <dl className="mt-3 space-y-3 text-sm">
+                  {groups.map(({ key, label, format }) => (
+                    <div key={key} className="flex flex-wrap items-baseline gap-2">
+                      <dt className="w-16 font-semibold">{label}</dt>
+                      <dd className="flex flex-1 basis-32 flex-wrap gap-1.5">
+                        {diet?.[key]?.length ? diet[key].map((value) => (
+                          <span
+                            key={value}
+                            className={`rounded-lg px-2 py-1 font-medium ${key === 'allergies' ? 'bg-berry/10 text-berry' : 'bg-leaf/10 text-leaf'}`}
+                          >
+                            {format(value)}
+                          </span>
+                        )) : <span className="text-muted">None listed</span>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  )
+}
+
+function MyPreferences() {
   const { user, saveDiet } = useAuth()
   const showToast = useToast()
   const [diet, setDiet] = useState(() => user.diet ?? { tags: [], allergies: [] })
@@ -30,9 +73,10 @@ export default function DietPanel() {
 
   return (
     <form onSubmit={save} className="mt-6 rounded-2xl border border-line bg-white p-5 sm:p-6">
-      <h2 className="font-title text-2xl font-semibold">Diet & allergies</h2>
+      <h2 className="font-title text-2xl font-semibold">Your diet & allergies</h2>
+      <p className="mt-2 text-sm text-muted">Everyone in your Campfire can see your saved preferences.</p>
       <p className="mt-2 text-sm text-muted">Check ingredient labels for allergens before cooking.</p>
-      {groups.map(({ key, label, options }) => (
+      {groups.map(({ key, label, options, format }) => (
         <fieldset key={key} disabled={saving} className="mt-5">
           <legend className="mb-2 font-semibold">{label}</legend>
           <div className="flex flex-wrap gap-2">
@@ -50,7 +94,7 @@ export default function DietPanel() {
                   }}
                   className="accent-toast-dark"
                 />
-                {capitalize(option)}
+                {format(option)}
               </label>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import Navbar from "./Navbar";
@@ -26,6 +27,7 @@ function BrowseRecipes() {
         category: filters.category === "all" ? "" : filters.category,
         tags: filters.tags,
         maxTime: filters.maxTime,
+        exclude: filters.exclude,
         have: filters.have,
         almost: filters.almost ? "true" : "",
       },
@@ -44,6 +46,13 @@ function BrowseRecipes() {
     };
   }, [filters]);
 
+  const changeFilters = (next) => {
+    if (next === filters) return;
+    setRecipes(null);
+    setError("");
+    setFilters(next);
+  };
+
   const surprise = () => {
     if (!recipes?.length) return;
     const pick = recipes[Math.floor(Math.random() * recipes.length)];
@@ -52,11 +61,14 @@ function BrowseRecipes() {
 
   let message = "";
   if (error) message = error;
-  else if (recipes === null) message = "Loading recipes...";
-  else if (recipes.length === 0)
+  else if (recipes?.length === 0)
     message = "No recipes match those filters. Try removing one.";
 
   const count = recipes?.length;
+  const hasFilters = Boolean(
+    filters.q || filters.category !== "all" || filters.tags.length || filters.maxTime ||
+    filters.exclude.length || filters.have.length
+  );
 
   return (
     <div className="pb-16">
@@ -69,18 +81,24 @@ function BrowseRecipes() {
           <SurpriseButton onClick={surprise} disabled={Boolean(error) || !recipes?.length} />
         </PageHeader>
 
-        <Search filters={filters} onChange={setFilters} />
-        <DailyPick />
-        <Recipes
-          id="recipes"
-          title={
-            count === undefined
-              ? "Results"
-              : `${count} ${count === 1 ? "recipe" : "recipes"}`
-          }
-          recipes={error ? [] : recipes ?? []}
-          message={message}
-        />
+        <Search filters={filters} onChange={changeFilters} hasFilters={hasFilters} />
+        <div hidden={hasFilters}>
+          <DailyPick />
+        </div>
+        {!error && recipes === null ? (
+          <Loading cards label="Loading recipes…" />
+        ) : (
+          <Recipes
+            id="recipes"
+            title={
+              count === undefined
+                ? "Results"
+                : `${count} ${count === 1 ? "recipe" : "recipes"}`
+            }
+            recipes={error ? [] : recipes ?? []}
+            message={message}
+          />
+        )}
       </main>
     </div>
   );

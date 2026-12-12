@@ -7,13 +7,13 @@ export const defaultFilters = {
   have: [],
   tags: [],
   maxTime: null,
+  exclude: [],
   almost: false,
 }
 
 export const capitalize = (word) => word.charAt(0).toUpperCase() + word.slice(1)
 
-// Shown when a recipe has no photo, so cards are still easy to tell apart
-//Temporary use emoji to represent each category
+// images when a thing has no photo
 export const categoryPicture = {
   breakfast: 'breakfast',
   lunch: 'lunch',
@@ -23,7 +23,12 @@ export const categoryPicture = {
 }
 
 
-// Allergies people can set on the Household page (matches the server's list)
-export const allergyOptions = ['dairy', 'eggs', 'gluten', 'nuts', 'soy', 'fish', 'shellfish', 'sesame']
+// Allergies people can set on the Household page
+export const allergyOptions = [
+  'dairy', 'eggs', 'fish', 'shellfish', 'peanuts', 'tree nuts', 'wheat', 'soy', 'sesame',
+  'gluten',
+]
+
+export const allergyLabel = capitalize
 
 export const money = (cents) => `$${(Math.abs(cents) / 100).toFixed(2)}`

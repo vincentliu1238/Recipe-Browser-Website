@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import BackToTop from './components/BackToTop.jsx'
 import { BrowserRouter } from 'react-router'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { KitchenProvider } from './context/KitchenContext.jsx'
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')).render(
         <KitchenProvider>
           <ToastProvider>
             <App />
+            <BackToTop />
           </ToastProvider>
         </KitchenProvider>
       </AuthProvider>

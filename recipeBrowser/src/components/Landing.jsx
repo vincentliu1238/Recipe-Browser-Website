@@ -5,7 +5,7 @@ import { useToast } from '../context/useToast'
 
 const steps = [
   ['/pantry.png', 'Share a pantry', 'Invite roommates, see who owns what, and mark food anyone can use.'],
-  ['cooking.png', 'Cook what you have', 'Find meals that use your ingredients before they expire.'],
+  ['/cooking.png', 'Cook what you have', 'Find meals that use your ingredients before they expire.'],
   ['/shopping.png', 'Shop together', 'Keep one grocery list and claim items before someone buys them twice.'],
 ]
 
@@ -19,7 +19,7 @@ const Landing = () => {
     setBusy(true)
     try {
       await login('demo@smores.test', 'campfire123')
-      showToast("You're Alex in Apt 4B, living with Maya and Jordan. Have a look around!")
+      showToast("You're Alex in Camp 1, living with Maya and Jordan. Have a look around!")
     } catch (err) {
       showToast(err.message, 'error')
     } finally {
@@ -28,53 +28,50 @@ const Landing = () => {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
-      <section className="overflow-hidden rounded-3xl border border-line bg-white md:grid md:grid-cols-[1.1fr_1fr]">
-        <div className="self-center px-6 py-10 sm:px-10 md:py-16 lg:px-14">
-          <h1 className="max-w-lg font-title text-5xl leading-[1.04] font-semibold tracking-tight lg:text-7xl">
-            Welcome to S'mores
+    <main className="page-shell max-w-6xl">
+      <section className="mt-5 grid items-center gap-7 rounded-3xl border border-line bg-linear-to-br from-white to-graham/40 p-4 shadow-md sm:mt-8 sm:p-6 md:grid-cols-2 lg:gap-12 lg:p-8">
+        <div className="pt-4 text-center md:pt-0 md:text-left lg:pl-5">
+          <h1 className="font-title text-[clamp(2.5rem,5.2vw,4.5rem)] leading-[1.06] font-semibold tracking-tight">
+            S'mores<br />
+            <em className="text-toast-dark">Cook together.</em>
           </h1>
-          <p className="mt-5 max-w-sm text-lg leading-relaxed text-muted">
-            Share groceries with roommates and find recipes for what’s already in the pantry.
+          <p className="mt-4 text-lg text-muted">
+            A taste for every occasion.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link to="/recipes" className="rounded-xl bg-toast-dark px-5 py-3 font-semibold text-white hover:bg-chocolate">
-              Browse recipes <span aria-hidden="true">→</span>
+          <div className="mt-6 flex flex-wrap justify-center gap-3 text-center md:justify-start">
+            <Link to="/recipes" className="rounded-xl bg-toast-dark px-5 py-3 font-semibold text-white hover:bg-chocolate max-[440px]:w-full">
+              Browse Recipes <span aria-hidden="true">→</span>
             </Link>
             <button
               type="button"
               onClick={tryDemo}
               disabled={busy}
-              className="cursor-pointer rounded-xl border border-line px-5 py-3 font-semibold hover:bg-cream disabled:opacity-60"
+              className="cursor-pointer rounded-xl border border-darker-graham px-5 py-3 font-semibold hover:bg-white disabled:opacity-60 max-[440px]:w-full"
             >
-              {busy ? 'Opening demo…' : 'Try the demo'}
+              {busy ? 'Opening Demo…' : 'Try The Demo'}
             </button>
           </div>
           <Link to="/signup" className="mt-5 inline-block text-sm font-semibold text-toast-dark underline underline-offset-4">
-            Start a Campfire
+            Create a shared pantry
           </Link>
         </div>
         <img
           src="/S'mores.png"
           alt=""
-          className="h-56 w-full object-cover sm:h-72 md:h-full"
+          className="h-[clamp(12rem,48vw,20rem)] w-full rounded-3xl object-cover md:h-auto md:aspect-[5/4]"
         />
       </section>
 
-      <section className="mt-12 sm:mt-16" aria-labelledby="how-it-works">
-        <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+      <section className="pt-8" aria-labelledby="how-it-works">
+        <h2 id="how-it-works" className="mb-6 text-center font-title text-2xl font-semibold tracking-tight">How S’mores Works</h2>
+        <ul className="grid gap-4 md:grid-cols-3 lg:gap-6">
           {steps.map(([image, title, text]) => (
-            <li key={title} className="rounded-2xl border border-line bg-white p-5">
-            
-              <img
-                src={image}
-                alt={title}
-                className="mx-auto h-20 w-auto object-cover"
-              />
-
-              <h3 className="mt-3 text-lg font-semibold">{title}</h3>
-              <p className="mt-1 leading-relaxed text-muted">{text}</p>
-          
+            <li key={title} className="flex items-start gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm md:flex-col md:items-center md:text-center">
+              <img src={image} alt="" className="size-12 shrink-0 object-contain" />
+              <div>
+                <h3 className="font-title text-xl font-bold">{title}</h3>
+                <p className="mt-1 leading-relaxed text-muted">{text}</p>
+              </div>
             </li>
           ))}
         </ul>

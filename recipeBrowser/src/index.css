@@ -1,36 +1,101 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #FAF7F2;
-  --color-chocolate: #30221B;
-  --color-graham: #E9C48F;
-  --color-darker-graham: #C98F5A;
-  --color-toast: #F28C38;
-  --color-toast-dark: #9C451F;
-  
-  --color-leaf: #2F6B3A;
-  --color-berry: #B3261E;
-  --color-line: #E7DED3;
-  --color-muted: #6D5C51;
+  --color-cream: #fff6e9;
+  --color-chocolate: #40241c;
+  --color-graham: #f5d3a2;
+  --color-darker-graham: #a66b42;
+  --color-toast: #ffb363;
+  --color-toast-dark: #a65d24;
+  --color-leaf: #216649;
+  --color-berry: #a62e40;
+  --color-line: #e9d6c3;
+  --color-muted: #70554a;
+  --shadow-sm: 0 2px 5px rgb(64 36 28 / 0.06);
+  --shadow-md: 0 6px 18px rgb(64 36 28 / 0.09);
+  --shadow-lg: 0 12px 32px rgb(64 36 28 / 0.12);
+  --font-sans: "Segoe UI", system-ui, sans-serif;
   --font-title: "Fraunces", Georgia, serif;
 }
 
 body {
   background-color: var(--color-cream);
   color: var(--color-chocolate);
+  overflow-wrap: anywhere;
+}
+
+@utility page-shell {
+  width: min(84rem, 100% - clamp(2rem, 6vw, 6rem));
+  margin-inline: auto;
+}
+
+@utility recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: clamp(1rem, 1.5vw, 1.5rem);
 }
 
 @utility title {
-  @apply font-title text-3xl font-bold;
-  @apply ml-10;
+  @apply font-title font-bold;
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 1.875rem);
 }
 
 @utility display {
-    @apply font-title text-5xl font-bold;
+    @apply font-title font-bold leading-tight;
+    font-size: clamp(2rem, 4vw, 3.5rem);
     @apply text-center;
+}
+
+@layer base {
+  input, select, textarea, fieldset {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  input[type="checkbox"] {
+    flex-shrink: 0;
+  }
+
+  @media (pointer: coarse) {
+    button, select, input:not([type="checkbox"], [type="radio"]), summary {
+      min-height: 44px;
+    }
+  }
+
+  button, a, summary {
+    transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 160ms;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button:enabled:active {
+      scale: 0.97;
+    }
+
+    .toast {
+      animation: toast-in 180ms ease-out;
+    }
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--color-muted);
+  }
+}
+
+@media (width < 48rem) {
+  input, textarea, select {
+    font-size: 1rem;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
 }
 
 :focus-visible {
   outline: 2px solid var(--color-toast-dark);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-cream);
 }

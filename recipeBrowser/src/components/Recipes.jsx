@@ -31,49 +31,59 @@ export const MatchBar = ({ have, total }) => {
 // onDelete:pass a function to show a Delete button on each card (used on the Posts page)
 // showBookmark: set false to hide the Bookmark button
 // Recipes from the pantry search also carry have / missing / usesExpiring, which add a match bar
-const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', onDelete, showBookmark = true }) => {
+const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, embedded = false, message = '', onDelete, showBookmark = true }) => {
   return (
-    <section id={id} className="mx-auto mt-9 w-full max-w-6xl px-4 sm:px-6">
-      <h2 className="font-title text-3xl font-semibold tracking-tight">{title}</h2>
+    <section id={id} className={embedded ? 'mt-3' : 'page-shell mt-8'}>
+      <h2 aria-live="polite" className={embedded ? 'sr-only' : 'font-title text-3xl font-semibold tracking-tight'}>{title}</h2>
       {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
 
       {message && <p role="status" className="mt-5 rounded-2xl border border-line bg-white p-6 text-center text-muted">{message}</p>}
 
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="recipe-grid mt-5">
         {recipes.map((recipe) => {
           const matched = Array.isArray(recipe.missing) && Array.isArray(recipe.have)
           const photo = recipePhoto(recipe)
+          const count = recipe.ingredientCount ?? recipe.ingredients?.length
           return (
             <article
               key={recipe._id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-darker-graham"
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm hover:border-darker-graham hover:shadow-md focus-within:border-darker-graham focus-within:shadow-md motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-1"
             >
               <Link to={`/recipes/${recipe._id}`} className="relative block" tabIndex={-1} aria-hidden="true">
-                <div className="flex aspect-[2.3] items-center justify-center bg-graham/25">
+                <div className="flex aspect-video items-center justify-center overflow-hidden bg-graham/25">
                   {photo ? (
-                    <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
                   ) : (
                     <Picture name={categoryPicture[recipe.category] ?? 'plate'} className="size-14" />
                   )}
                 </div>
-                {matched && recipe.usesExpiring?.length > 0 && (
-                  <span className="absolute left-3 top-3 rounded-full bg-toast-dark px-3 py-1 text-sm font-bold text-white">
-                    Uses up: {recipe.usesExpiring.join(', ')}
-                  </span>
-                )}
               </Link>
+              {showBookmark && <BookmarkButton recipeId={recipe._id} recipeTitle={recipe.title} />}
 
               <div className="flex flex-1 flex-col gap-2 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold tracking-widest text-toast-dark uppercase">{capitalize(recipe.category)}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-muted">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                    {recipe.cookTime} min
+                  </span>
+                </div>
                 <h3 className="font-title text-2xl leading-tight font-semibold">
                   <Link to={`/recipes/${recipe._id}`} className="hover:text-toast-dark">
                     {recipe.title}
                   </Link>
                 </h3>
 
-                <p className="text-sm text-muted">
-                  {capitalize(recipe.category)} · {recipe.cookTime} min · {recipe.ingredientCount ?? recipe.ingredients?.length}{' '}
-                  ingredients
-                </p>
+                {count != null && <p className="text-sm text-muted">{count} {count === 1 ? 'ingredient' : 'ingredients'}</p>}
+
+                {matched && recipe.usesExpiring?.length > 0 && (
+                  <p className="rounded-lg bg-cream px-3 py-2 text-sm font-semibold text-toast-dark">
+                    Uses up: {recipe.usesExpiring.join(', ')}
+                  </p>
+                )}
 
                 {recipe.tags?.length > 0 && (
                   <ul className="flex flex-wrap gap-1" aria-label="Diet">
@@ -118,8 +128,10 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
                   </p>
                 )}
 
-                {(showBookmark || onDelete) && <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                  {showBookmark && <BookmarkButton recipeId={recipe._id} />}
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+                  <Link to={`/recipes/${recipe._id}`} className="py-2 text-sm font-bold text-toast-dark hover:underline" aria-label={`View recipe for ${recipe.title}`}>
+                    View recipe <span aria-hidden="true">→</span>
+                  </Link>
                   {onDelete && (
                     <button
                       type="button"
@@ -129,7 +141,7 @@ const Recipes = ({ recipes = [], title = 'Recipes', subtitle, id, message = '', 
                       Delete
                     </button>
                   )}
-                </div>}
+                </div>
               </div>
             </article>
           )

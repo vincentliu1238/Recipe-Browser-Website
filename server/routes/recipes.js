@@ -1,10 +1,12 @@
 import { Router } from "express";
 import mongoose from "mongoose";
+import multer from "multer";
+import sharp from "sharp";
 import Recipe, { CATEGORIES, TAGS } from "../models/Recipe.js";
 import User from "../models/User.js";
 import requireAuth from "../middleware/auth.js";
 import { analyzeRecipe, byBestMatch, isExpiring } from "../lib/match.js";
-import { houseFit, recipeProblems } from "../lib/diet.js";
+import { allergensIn, cleanDiet, houseFit, recipeProblems } from "../lib/diet.js";
 import {
   firstName,
   log,
@@ -17,6 +19,29 @@ import {
 } from "../lib/household.js";
 
 const router = Router();
+
+const uploadPhoto = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fileSize: 5 * 1024 * 1024, fields: 1, fieldSize: 100 * 1024 },
+}).single("photo");
+
+function readUpload(req, res, next) {
+  if (!req.is("multipart/form-data")) return next();
+  uploadPhoto(req, res, (err) => {
+    if (err?.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ error: "Choose a photo no larger than 5 MB." });
+    }
+    if (err || !req.file) {
+      return res.status(400).json({ error: "Upload one JPG or PNG photo." });
+    }
+    try {
+      req.body = JSON.parse(req.body.recipe);
+    } catch {
+      return res.status(400).json({ error: "Invalid recipe data." });
+    }
+    next();
+  });
+}
 
 const text = (value, max) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -111,10 +136,21 @@ router.get("/", async (req, res) => {
   if (Number.isFinite(longest) && longest > 0)
     filter.cookTime = { $lte: longest };
 
-  const recipes = await Recipe.find(filter)
+  const { allergies } = cleanDiet({ allergies: csv(req.query.exclude) });
+  const query = Recipe.find(filter)
     .sort({ createdAt: -1 })
-    .limit(200)
     .populate("author", "name");
+  const recipes = allergies.length ? [] : await query.limit(200);
+  // Apply exclusions before the result cap so older matches are still discoverable.
+  if (allergies.length) {
+    for await (const recipe of query.cursor({ batchSize: 100 })) {
+      const excluded = recipe.ingredients.some(({ name }) =>
+        allergensIn(name).some((key) => allergies.includes(key)),
+      );
+      if (!excluded) recipes.push(recipe);
+      if (recipes.length === 200) break;
+    }
+  }
 
   const haveList = csv(have);
   if (haveList.length === 0) {
@@ -225,13 +261,41 @@ router.get("/:id", async (req, res) => {
   res.json(recipe);
 });
 
-router.post("/", requireAuth, async (req, res) => {
+router.get("/:id/photo", async (req, res) => {
+  const recipe = mongoose.isObjectIdOrHexString(req.params.id)
+    ? await Recipe.findById(req.params.id).select("photo")
+    : null;
+  if (!recipe?.photo) return res.sendStatus(404);
+  res.set("Cross-Origin-Resource-Policy", "cross-origin");
+  res.set("Cache-Control", "public, max-age=86400");
+  res.type("image/jpeg").send(recipe.photo);
+});
+
+router.post("/", requireAuth, readUpload, async (req, res) => {
   const { data, error } = readRecipe(req.body);
   if (error) return res.status(400).json({ error });
 
-  const recipe = await Recipe.create({ ...data, author: req.userId });
+  const recipe = new Recipe({ ...data, author: req.userId });
+  if (req.file) {
+    try {
+      const image = sharp(req.file.buffer, { limitInputPixels: 40_000_000 });
+      const { format } = await image.metadata();
+      if (format !== "jpeg" && format !== "png") {
+        return res.status(400).json({ error: "Choose a JPG or PNG photo." });
+      }
+      recipe.photo = await image.rotate()
+        .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+        .flatten({ background: "#ffffff" })
+        .jpeg({ quality: 85 })
+        .toBuffer();
+      recipe.imageUrl = `/recipes/${recipe._id}/photo`;
+    } catch {
+      return res.status(400).json({ error: "Choose a readable JPG or PNG photo up to 40 megapixels." });
+    }
+  }
+  await recipe.save();
   await recipe.populate("author", "name");
-  res.status(201).json(recipe);
+  res.status(201).json(recipe.toObject({ useProjection: true }));
 });
 
 // "I cooked this": takes the chosen items out of the fridge and updates the cook's stats.

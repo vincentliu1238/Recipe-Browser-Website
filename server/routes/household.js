@@ -5,6 +5,7 @@ import Household from "../models/Household.js";
 import requireAuth from "../middleware/auth.js";
 import mongoose from "mongoose";
 import { isExpiring } from "../lib/match.js";
+import { cleanDiet } from "../lib/diet.js";
 import { balances, toCents, whoOwesWhom } from "../lib/money.js";
 import {
   MAX_MEMBERS,
@@ -48,7 +49,7 @@ async function describe(household, me) {
         name: m.name,
         me: m._id.equals(me._id),
         stats: m.stats,
-        diet: { tags: m.diet?.tags ?? [], allergies: m.diet?.allergies ?? [] },
+        diet: cleanDiet(m.diet),
         balanceCents: net.get(String(m._id)) ?? 0,
         items: owned(m._id).length,
         expiring: owned(m._id).filter((item) => isExpiring(item)).length,

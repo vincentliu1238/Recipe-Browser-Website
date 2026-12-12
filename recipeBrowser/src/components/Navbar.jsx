@@ -4,10 +4,10 @@ import { useAuth } from '../context/useAuth'
 import { useKitchen } from '../context/useKitchen'
 
 const linkClass = ({ isActive }) =>
-  `rounded-lg px-3 py-2 hover:bg-cream ${isActive ? 'bg-cream font-semibold text-toast-dark' : 'text-muted'}`
+  `rounded-lg px-3 py-2 ${isActive ? 'bg-graham font-semibold text-chocolate hover:bg-toast' : 'hover:bg-white/10'}`
 
 const menuLinkClass = ({ isActive }) =>
-  `flex items-center rounded-xl px-3 py-3 text-lg hover:bg-cream ${isActive ? 'bg-cream font-semibold text-toast-dark' : ''}`
+  `flex items-center rounded-xl px-3 py-3 text-lg ${isActive ? 'bg-graham font-semibold text-chocolate hover:bg-toast' : 'hover:bg-white/10'}`
 
 const PAGES = [
   { to: '/', label: 'Home', end: true },
@@ -59,7 +59,7 @@ const Navbar = () => {
     <button
       type="button"
       onClick={handleLogout}
-      className="cursor-pointer rounded-lg border border-line px-4 py-2 font-semibold hover:bg-cream"
+      className="cursor-pointer rounded-lg border border-graham/50 px-4 py-2 font-semibold hover:bg-white/10"
     >
       Log out
     </button>
@@ -67,13 +67,13 @@ const Navbar = () => {
 
   const signupLinks = (
     <>
-      <Link to="/login" className="px-2 py-2 font-medium hover:text-toast-dark" onClick={close}>
+      <Link to="/login" className="px-2 py-2 font-medium hover:text-toast" onClick={close}>
         Log in
       </Link>
       <Link
         to="/signup"
         onClick={close}
-        className="rounded-lg border border-line px-4 py-2 font-semibold hover:bg-cream"
+        className="rounded-lg bg-graham px-4 py-2 font-semibold text-chocolate hover:bg-toast"
       >
         Sign up
       </Link>
@@ -81,14 +81,15 @@ const Navbar = () => {
   )
 
   return (
-    <nav className="border-b border-line bg-white" aria-label="Main">
-      <div className="mx-auto flex min-h-18 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link to="/" className="mr-auto shrink-0 font-title text-3xl font-semibold tracking-tight" onClick={close}>
+    <nav className="bg-chocolate text-cream" aria-label="Main">
+      <div className="page-shell flex min-h-16 items-center gap-2 sm:min-h-18 sm:gap-4">
+        <Link to="/" className="mr-auto flex shrink-0 items-center gap-2 font-title text-2xl font-semibold tracking-tight sm:text-3xl" onClick={close}>
+          <img src="/smores.svg" alt="" className="size-8 sm:size-10" />
           S'mores
         </Link>
 
         {/* Wide screens: everything in one row */}
-        <div className="hidden items-center gap-1 text-sm lg:flex">
+        <div className={`hidden items-center gap-1 whitespace-nowrap text-sm ${user ? 'xl:flex' : 'sm:flex'}`}>
           {links(linkClass)}
           {user ? (
             <>
@@ -105,7 +106,7 @@ const Navbar = () => {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="phone-menu"
-          className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-semibold lg:hidden"
+          className={`flex cursor-pointer items-center gap-2 rounded-lg border border-graham/50 px-3 py-2 text-sm font-semibold ${user ? 'xl:hidden' : 'sm:hidden'}`}
         >
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
             {open ? (
@@ -125,9 +126,9 @@ const Navbar = () => {
       </div>
 
       {open && (
-        <div id="phone-menu" className="border-t border-line px-4 pt-2 pb-4 lg:hidden">
-          <div className="flex flex-col gap-1">{links(menuLinkClass)}</div>
-          <div className="mt-3 flex items-center justify-between gap-4 border-t border-line px-3 pt-4">
+        <div id="phone-menu" className={`border-t border-graham/50 px-4 pt-2 pb-4 ${user ? 'xl:hidden' : 'sm:hidden'}`}>
+          <div className="grid grid-cols-1 gap-1 min-[480px]:grid-cols-2 md:grid-cols-3">{links(menuLinkClass)}</div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-graham/50 px-3 pt-4">
             {user ? (
               <>
                 <span>Signed in as {user.name.split(' ')[0]}</span>

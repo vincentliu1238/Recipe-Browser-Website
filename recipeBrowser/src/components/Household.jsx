@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import Picture from './Picture'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
@@ -29,7 +30,7 @@ const TABS = [
 ]
 
 const inputClass =
-  'min-w-0 flex-1 rounded-full border-2 border-graham bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-toast'
+  'min-w-0 flex-1 rounded-full border-2 border-darker-graham bg-white px-4 py-2'
 
 function Household() {
   const { household, error, joinHousehold, leaveHousehold, renameHousehold } = useKitchen()
@@ -100,7 +101,7 @@ function Household() {
   return (
     <div className="pb-24">
       <Navbar />
-      <PageHeader
+      <PageHeader compact
         icon="house"
         title={household?.name ?? 'Campfire'}
         subtitle="The people you share a pantry with. Everyone sees the same pantry and shopping list."
@@ -112,9 +113,9 @@ function Household() {
         )}
       </PageHeader>
 
-      <main className="mx-auto max-w-4xl px-4">
+      <main className="page-shell max-w-4xl">
         {error && <p className="mt-8 text-center text-lg">{error}</p>}
-        {!error && !household && <p className="mt-8 text-center text-lg">Loading your Campfire...</p>}
+        {!error && !household && <Loading label="Loading your Campfire..." />}
 
         {household && (
           <>
@@ -139,7 +140,7 @@ function Household() {
               </form>
             )}
 
-            <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Campfire sections">
+            <div className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="tablist" aria-label="Campfire sections">
               {TABS.map(([key, label]) => (
                 <button
                   key={key}
@@ -147,7 +148,7 @@ function Household() {
                   role="tab"
                   aria-selected={tab === key}
                   onClick={() => setParams(key === 'overview' ? {} : { tab: key })}
-                  className={`cursor-pointer rounded-full border-2 border-chocolate px-4 py-1 font-bold ${
+                  className={`cursor-pointer rounded-full border-2 border-chocolate px-2 py-2 text-sm font-bold sm:px-4 sm:text-base ${
                     tab === key ? 'bg-chocolate text-cream' : 'bg-white hover:bg-graham'
                   }`}
                 >
@@ -158,8 +159,8 @@ function Household() {
 
             {tab === 'overview' && (
               <>
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <section className="rounded-3xl bg-chocolate p-6 text-cream">
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+              <section className="rounded-3xl bg-chocolate p-4 text-cream sm:p-6">
                 <h2 className="font-title text-2xl font-bold">{alone ? 'Invite your roommates' : 'Invite code'}</h2>
                 <p className="mt-1">
                   {alone
@@ -180,10 +181,10 @@ function Household() {
                 </div>
               </section>
 
-              <section className="rounded-3xl bg-white p-6 shadow-md">
+              <section className="rounded-3xl bg-white p-4 shadow-md sm:p-6">
                 <h2 className="font-title text-2xl font-bold">Join roommates</h2>
                 <p className="mt-1">Got a code from someone? Your food moves into their pantry with you.</p>
-                <form onSubmit={handleJoin} className="mt-4 flex gap-2" noValidate>
+                <form onSubmit={handleJoin} className="mt-4 flex flex-col gap-2 min-[400px]:flex-row" noValidate>
                   <label htmlFor="join-code" className="sr-only">
                     Invite code
                   </label>
@@ -243,7 +244,7 @@ function Household() {
                     <span>{member.items} in the pantry</span>
                     {member.expiring > 0 && (
                       <span className="rounded-full bg-toast-dark px-3 py-1 text-sm font-bold text-white">
-                        {member.expiring} going off soon
+                        {member.expiring} expiring soon
                       </span>
                     )}
                   </li>
@@ -300,7 +301,7 @@ function Household() {
 
             {tab === 'money' && <MoneyPanel />}
             {tab === 'waste' && <WasteReport />}
-            {tab === 'diets' && <DietPanel />}
+            {tab === 'diets' && <DietPanel members={household.members} />}
           </>
         )}
       </main>

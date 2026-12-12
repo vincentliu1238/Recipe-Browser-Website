@@ -19,8 +19,8 @@ const DailyPick = () => {
   const photo = recipePhoto(recipe)
 
   return (
-    <section className="mx-auto mt-6 max-w-6xl px-4 sm:px-6" aria-labelledby="daily-pick">
-      <div className="flex items-center gap-4 rounded-2xl border border-line bg-white p-3 sm:gap-5">
+    <section className="page-shell mt-6" aria-labelledby="daily-pick">
+      <div className="flex items-center gap-4 rounded-2xl border border-graham bg-linear-to-r from-graham/40 to-white p-3 sm:gap-5 sm:pr-6">
         <div className="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-graham/30 sm:size-24">
           {photo ? (
             <img src={photo} alt="" className="h-full w-full object-cover" />
@@ -31,7 +31,7 @@ const DailyPick = () => {
 
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2">
           <div className="min-w-0 flex-1 basis-40">
-            <p className="text-xs font-semibold tracking-wide text-toast-dark uppercase">Daily pick</p>
+            <p className="text-xs font-bold tracking-widest text-chocolate uppercase">Daily pick</p>
             <h2 id="daily-pick" className="mt-1 font-title text-xl font-semibold sm:text-2xl">
               {recipe.title}
             </h2>

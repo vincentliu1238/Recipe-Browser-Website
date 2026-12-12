@@ -1,17 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api } from '../api'
 import { capitalize, categories, dietTags } from '../Filters'
 
 const inputClass =
-  "rounded-full border-2 border-graham bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast";
+  "rounded-full border-2 border-darker-graham bg-white px-4 py-3";
 
 function PostRecipe() {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState('')
-  const [imageUrl, setImageUrl] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [photoError, setPhotoError] = useState("");
   const [category, setCategory] = useState('dinner')
   const [cookTime, setCookTime] = useState("");
   const [ingredients, setIngredients] = useState([
@@ -22,6 +23,24 @@ function PostRecipe() {
   const [tags, setTags] = useState([]);
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (photo) return () => URL.revokeObjectURL(photo.preview);
+  }, [photo]);
+
+  const choosePhoto = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = "";
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setPhotoError("Choose a JPG or PNG photo.");
+    } else if (file.size > 5 * 1024 * 1024) {
+      setPhotoError("Choose a photo no larger than 5 MB.");
+    } else {
+      setPhotoError("");
+      setPhoto({ file, preview: URL.createObjectURL(file) });
+    }
+  };
 
   // ingredients
   const updateIngredient = (index, field, value) =>
@@ -68,19 +87,22 @@ function PostRecipe() {
 
     setSubmitting(true)
     try {
-      await api('/recipes', {
-        method: 'POST',
-        body: {
-          title: title.trim(),
-          description: description.trim(),
-          imageUrl: imageUrl.trim(),
-          category,
-          cookTime: Number(cookTime),
-          ingredients: cleanIngredients,
-          steps: cleanSteps,
-          tags,
-        },
-      })
+      const recipe = {
+        title: title.trim(),
+        description: description.trim(),
+        category,
+        cookTime: Number(cookTime),
+        ingredients: cleanIngredients,
+        steps: cleanSteps,
+        tags,
+      }
+      let body = recipe
+      if (photo) {
+        body = new FormData()
+        body.append('recipe', JSON.stringify(recipe))
+        body.append('photo', photo.file)
+      }
+      await api('/recipes', { method: 'POST', body })
       navigate('/posts')
     } catch (err) {
       setError(err.message)
@@ -94,19 +116,19 @@ function PostRecipe() {
 
   return (
     <div className="min-h-screen bg-cream">
-      <nav className="flex items-center justify-between bg-chocolate px-9 py-5 text-cream">
+      <nav className="flex flex-wrap items-center justify-between gap-2 bg-chocolate px-4 py-4 sm:px-9 sm:py-5 text-cream">
         <h1 className="title">S'mores</h1>
         <Link to="/posts" className="hover:text-toast">
           Back to My Posts
         </Link>
       </nav>
 
-      <main className="mx-auto max-w-2xl px-5 py-12">
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:py-12">
         <h2 className="font-title text-4xl font-bold">Share a recipe</h2>
 
         <form
           onSubmit={handleSubmit}
-          className="mt-6 flex flex-col gap-6 rounded-3xl bg-white p-7 shadow-lg"
+          className="mt-6 flex flex-col gap-6 rounded-3xl bg-white p-4 sm:p-7 shadow-lg"
         >
           <label className="flex flex-col gap-1.5 font-bold">
             Recipe title
@@ -131,16 +153,45 @@ function PostRecipe() {
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 font-bold">
-            Photo link (optional)
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)} //Change this to file upload later once we figure that out or have time to
-              placeholder="https://..."                     //Else we just keep it as is for now
-              className={`${inputClass} w-full font-normal`}
-            />
-          </label>
+          <fieldset disabled={submitting}>
+            <legend className="mb-2 font-bold">Recipe photo (optional)</legend>
+            <div className="rounded-2xl border border-dashed border-darker-graham bg-cream p-4 text-center">
+              {photo && (
+                <>
+                  <img
+                    src={photo.preview}
+                    alt="Recipe preview"
+                    className="mx-auto max-h-60 rounded-xl object-contain"
+                    onError={() => {
+                      setPhoto(null)
+                      setPhotoError("This photo could not be opened. Choose a different file.")
+                    }}
+                  />
+                  <p className="my-2 truncate text-sm text-muted">{photo.file.name}</p>
+                </>
+              )}
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <label className="cursor-pointer rounded-xl bg-toast-dark px-4 py-2 font-semibold text-white hover:bg-chocolate focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-toast-dark">
+                  {photo ? 'Change photo' : 'Choose photo'}
+                  <input
+                    type="file"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                    className="sr-only"
+                    aria-describedby="photo-help"
+                    onChange={choosePhoto}
+                  />
+                </label>
+                {(photo || photoError) && (
+                  <button type="button" className="cursor-pointer py-2 font-semibold text-berry hover:underline"
+                    onClick={() => { setPhoto(null); setPhotoError('') }}>
+                    {photo ? 'Remove photo' : 'Continue without photo'}
+                  </button>
+                )}
+              </div>
+              <p id="photo-help" className="mt-2 text-sm text-muted">JPG or PNG · Up to 5 MB</p>
+              {photoError && <p role="alert" className="mt-2 font-semibold text-berry">{photoError}</p>}
+            </div>
+          </fieldset>
 
           <div className="flex flex-wrap gap-6">
             <label className="flex flex-col gap-1.5 font-bold">
@@ -178,7 +229,7 @@ function PostRecipe() {
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 font-bold">Ingredients</legend>
             {ingredients.map((item, index) => (
-              <div key={index} className="flex gap-2">
+              <div key={index} className="grid grid-cols-[1fr_auto] gap-2 sm:flex">
                 <input
                   value={item.amount}
                   onChange={(e) =>
@@ -186,7 +237,7 @@ function PostRecipe() {
                   }
                   placeholder="Amount"
                   aria-label={`Ingredient ${index + 1} amount`}
-                  className={`${inputClass} w-24 shrink-0 sm:w-32`}
+                  className={`${inputClass} w-full sm:w-32 sm:shrink-0`}
                 />
                 <input
                   value={item.name}
@@ -195,14 +246,14 @@ function PostRecipe() {
                   }
                   placeholder="Ingredient"
                   aria-label={`Ingredient ${index + 1} name`}
-                  className={`${inputClass} w-full min-w-0 flex-1`}
+                  className={`${inputClass} col-start-1 w-full min-w-0 sm:flex-1`}
                 />
                 {ingredients.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeIngredient(index)}
                     aria-label={`Remove ingredient ${index + 1}`}
-                    className="cursor-pointer px-3 text-xl font-bold hover:text-toast"
+                    className="col-start-2 row-span-2 row-start-1 cursor-pointer self-center px-3 text-xl font-bold hover:text-toast-dark"
                   >
                     ×
                   </button>
@@ -229,14 +280,14 @@ function PostRecipe() {
                   placeholder={`Step ${index + 1}`}
                   aria-label={`Step ${index + 1}`}
                   rows={2}
-                  className="w-full resize-y rounded-2xl border-2 border-graham bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast"
+                  className="min-w-0 flex-1 resize-y rounded-2xl border-2 border-darker-graham bg-white px-4 py-3"
                 />
                 {steps.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeStep(index)}
                     aria-label={`Remove step ${index + 1}`}
-                    className="px-3 text-xl font-bold hover:text-toast"
+                    className="px-3 text-xl font-bold hover:text-toast-dark"
                   >
                     ×
                   </button>
@@ -273,14 +324,14 @@ function PostRecipe() {
           </fieldset>
 
           {error && (
-            <p role="alert" className="text-center font-bold text-red-700">
+            <p role="alert" className="text-center font-bold text-berry">
               {error}
             </p>
           )}         
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || Boolean(photoError)}
             className="cursor-pointer rounded-full bg-toast-dark py-3 text-lg font-bold text-white transition hover:bg-chocolate disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Posting...' : 'Post recipe'}

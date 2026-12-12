@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import Picture from './Picture'
 import { useEffect, useState } from "react";
 import { Link } from "react-router"
@@ -28,7 +29,7 @@ function Bookmarks(){
     content = <p className="mt-16 text-center text-lg">{error}</p>;
   } else if (bookmarks === null) {
     content = (
-      <p className="mt-16 text-center text-lg">Loading your bookmarks...</p>
+      <Loading cards label="Loading your bookmarks..." />
     );
   } else if (bookmarks.length > 0) {
     content = <Recipes recipes={bookmarks} title={`${bookmarks.length} saved`} />;

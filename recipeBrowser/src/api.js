@@ -18,11 +18,10 @@ export const setToken = (token) => {
   }
 };
 
+export const apiUrl = (path) => `${BASE}/api/${path.replace(/^\/+/, "")}`;
+
 export async function api(path, { method = "GET", body, params } = {}) {
-  const cleanPath = path.startsWith("/")? path
-  : `/${path}`;
-  
-  const url = new URL(`${BASE}/api${cleanPath}`);
+  const url = new URL(apiUrl(path));
 
   if (params) {
     for (const [key, value] of Object.entries(params)) {
@@ -40,7 +39,8 @@ export async function api(path, { method = "GET", body, params } = {}) {
   }
 
   const headers = {};
-  if (body) headers["Content-Type"] = "application/json";
+  const isUpload = body instanceof FormData;
+  if (body && !isUpload) headers["Content-Type"] = "application/json";
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -49,7 +49,7 @@ export async function api(path, { method = "GET", body, params } = {}) {
     response = await fetch(url, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: isUpload ? body : JSON.stringify(body),
     });
   } catch {
     throw new Error("Could not reach the server.");

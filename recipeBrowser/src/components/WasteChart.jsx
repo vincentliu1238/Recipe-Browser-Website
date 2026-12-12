@@ -1,13 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-// Validated pair (dataviz palette check: chroma, CVD separation, contrast on white all pass)
 const SERIES = [
-  { key: 'used', label: 'Used', color: '#1E7F5C' },
-  { key: 'wasted', label: 'Thrown out', color: '#D04A1B' },
+  { key: 'used', label: 'Used', color: 'var(--color-leaf)' },
+  { key: 'wasted', label: 'Thrown out', color: 'var(--color-toast-dark)' },
 ]
 
-const GRID = '#EDE3D3' // one step off the white card
-const INK = '#4A2C20' // text stays in the text colour, never the series colour
+const GRID = 'var(--color-line)' // one step off the white card
+const INK = 'var(--color-chocolate)' // text stays in the text colour, never the series colour
 const HEIGHT = 240
 const PAD = { top: 24, right: 12, bottom: 36, left: 32 }
 const BAR = 18 // px, under the 24px cap; narrower on phones
@@ -40,7 +39,7 @@ export default function WasteChart({ weeks }) {
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(280, entry.contentRect.width)))
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(1, entry.contentRect.width)))
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -54,8 +53,8 @@ export default function WasteChart({ weeks }) {
   const bar = Math.max(6, Math.min(BAR, Math.floor((band - 8 - GAP) / 2))) // keep 8px between weeks
   const barX = (i, s) => PAD.left + band * i + band / 2 - bar - GAP / 2 + s * (bar + GAP)
   const last = weeks.length - 1
-  // On narrow screens label every other week, counting back from this week so it always has one
-  const labelEvery = band < LABEL_ROOM ? 2 : 1
+  // Space date labels from the most recent week back.
+  const labelEvery = Math.max(1, Math.ceil(LABEL_ROOM / band))
   const hovered = hover && weeks[hover.week]
 
   return (
@@ -74,7 +73,7 @@ export default function WasteChart({ weeks }) {
         height={HEIGHT}
         role="img"
         aria-label={`Food used and thrown out per week for the last ${weeks.length} weeks. Use the table below for exact numbers.`}
-        className="block"
+        className="block max-w-full"
       >
         {ticks.map((t) => (
           <g key={t}>
@@ -123,7 +122,7 @@ export default function WasteChart({ weeks }) {
               )
             })}
             {(last - i) % labelEvery === 0 && (
-              <text x={PAD.left + band * i + band / 2} y={HEIGHT - PAD.bottom + 20} textAnchor="middle" fontSize="12" fill={INK}>
+              <text x={Math.min(width - 32, PAD.left + band * i + band / 2)} y={HEIGHT - PAD.bottom + 20} textAnchor="middle" fontSize="12" fill={INK}>
                 {i === last ? 'This week' : weekLabel(week.start)}
               </text>
             )}

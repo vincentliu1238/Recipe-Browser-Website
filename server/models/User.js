@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { ALLERGIES, DIETS } from "../lib/diet.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -18,8 +19,8 @@ const userSchema = new mongoose.Schema(
 
     //Warnings to show recipes that don't suit someone
     diet: {
-      tags: [{ type: String, enum: ["vegetarian", "vegan", "gluten-free"] }],
-      allergies: [{ type: String, enum: ["dairy", "eggs", "gluten", "nuts", "soy", "fish", "shellfish", "sesame"] }],
+      tags: [{ type: String, enum: DIETS }],
+      allergies: [{ type: String, enum: ALLERGIES }],
     },
 
     //Shown on a dashboard

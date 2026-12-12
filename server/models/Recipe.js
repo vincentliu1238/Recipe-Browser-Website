@@ -8,6 +8,7 @@ const recipeSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, maxlength: 100 },
     description: { type: String, trim: true, maxlength: 300, default: "" },
     imageUrl: { type: String, trim: true, maxlength: 500, default: "" },
+    photo: { type: Buffer, select: false },
     category: { type: String, enum: CATEGORIES, required: true },
     cookTime: { type: Number, required: true, min: 1, max: 1440 },
     ingredients: {

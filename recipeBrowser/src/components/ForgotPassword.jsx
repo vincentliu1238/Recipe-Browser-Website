@@ -59,17 +59,17 @@ const ForgotPassword =() => {
                                 type="email"
                                 id="email"
                                 placeholder="Enter your email"
-                                className="border-graham w-full border rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-toast"
+                                className="border-darker-graham w-full border rounded-lg px-4 py-3"
                             />
                         </div>
 
-                        <Button className="w-full py-3">
+                        <Button variant="accent" className="w-full py-3">
                             Send Reset Link
                         </Button>
 
                         <p className="text-center text-sm mt-6">
                             Remember your password?{' '}
-                            <Link to="/login" className="font-bold text-toast hover:underline">
+                            <Link to="/login" className="font-bold text-toast-dark hover:underline">
                                 Log in
                             </Link>
                         </p>

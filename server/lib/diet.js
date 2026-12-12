@@ -3,60 +3,67 @@
 import { normalize } from "./match.js";
 
 export const DIETS = ["vegetarian", "vegan", "gluten-free"];
-export const ALLERGIES = ["dairy", "eggs", "gluten", "nuts", "soy", "fish", "shellfish", "sesame"];
+const wheat = ["wheat", "wheatmeal", "semolina", "spelt", "durum", "bulgur", "farro", "flour", "bread", "pasta", "noodle", "tortilla", "cracker", "graham", "soy sauce", "couscous"];
+const peanuts = ["peanut", "groundnut", "arachis"];
+const treeNuts = ["tree nut", "almond", "walnut", "cashew", "pecan", "hazelnut", "pistachio", "macadamia", "brazil nut"];
 
 // Contains Allergen
 const ALLERGEN_WORDS = {
-  dairy: ["milk", "butter", "cheese", "mozzarella", "parmesan", "cheddar", "yogurt", "cream", "ghee", "chocolate"],
+  dairy: ["dairy", "milk", "butter", "cheese", "mozzarella", "parmesan", "cheddar", "yogurt", "cream", "ghee", "chocolate", "whey", "casein", "buttermilk"],
   eggs: ["egg", "mayonnaise", "mayo"],
-  gluten: ["flour", "bread", "pasta", "noodle", "tortilla", "cracker", "graham", "soy sauce", "couscous", "barley"],
-  nuts: ["peanut", "almond", "walnut", "cashew", "pecan", "hazelnut", "pistachio", "nut"],
-  soy: ["soy", "tofu", "edamame", "miso"],
-  fish: ["fish", "tuna", "salmon", "cod", "anchovy", "sardine"],
-  shellfish: ["shrimp", "prawn", "crab", "lobster", "mussel", "clam", "oyster"],
+  wheat,
+  gluten: [...wheat, "gluten", "barley", "rye", "malt"],
+  peanuts,
+  "tree nuts": treeNuts,
+  soy: ["soy", "soya", "soybean", "tofu", "edamame", "miso", "tempeh"],
+  fish: ["fish", "tuna", "salmon", "cod", "anchovy", "sardine", "trout", "tilapia", "haddock"],
+  shellfish: ["shellfish", "shrimp", "prawn", "crab", "lobster", "mussel", "clam", "oyster", "scallop", "squid", "calamari", "crawfish"],
   sesame: ["sesame", "tahini"],
 };
+export const ALLERGIES = Object.keys(ALLERGEN_WORDS);
 
-// Exceptions: "coconut milk" and "peanut butter" aren't dairy, "nutmeg" isn't a nut; could increase with time
-const NOT_ALLERGEN = {
-  dairy: ["coconut milk", "oat milk", "almond milk", "soy milk", "peanut butter", "cocoa butter", "dark chocolate"],
-  nuts: ["nutmeg", "coconut"],
-};
+// Ignore only the substitute phrase so "peanut butter and milk" still flags milk.
+const dairySubstitutes = /\b(?:(?:coconut|oat|almond|soy|rice|cashew) milk|(?:peanut|almond|cashew|cocoa) butter)\b/g;
 
 //Meat
 const MEAT = ["chicken", "beef", "pork", "bacon", "ham", "turkey", "sausage", "lamb", "gelatin", "marshmallow"];
 //Came from animal
 const ANIMAL = ["honey"];
 
-const hasWord = (name, words) => {
-  const text = ` ${normalize(name)} `;
-  return words.some((word) => text.includes(` ${normalize(word)} `));
-};
+const phrases = (words) => words.map((word) => ` ${normalize(word)} `);
+const meatWords = phrases(MEAT);
+const animalWords = phrases(ANIMAL);
+const keywords = Object.fromEntries(ALLERGIES.map((key) => [key, phrases(ALLERGEN_WORDS[key])]));
+const hasWord = (text, words) => words.some((word) => text.includes(word));
 
 // Which allergens one ingredient contains, e.g. "cheese" -> ["dairy"]
 export function allergensIn(name) {
-  return ALLERGIES.filter(
-    (allergen) => hasWord(name, ALLERGEN_WORDS[allergen]) && !hasWord(name, NOT_ALLERGEN[allergen] ?? []),
-  );
+  const text = ` ${normalize(name).replaceAll("-", " ")} `;
+  const dairyText = text.replace(dairySubstitutes, " ");
+  return ALLERGIES.filter((key) => hasWord(key === "dairy" ? dairyText : text, keywords[key]));
 }
 
 const breaksDiet = (diet, name) => {
   const allergens = allergensIn(name);
   if (diet === "gluten-free") return allergens.includes("gluten");
-  const meaty = hasWord(name, MEAT) || allergens.includes("fish") || allergens.includes("shellfish");
+  const text = ` ${normalize(name).replaceAll("-", " ")} `;
+  const meaty = hasWord(text, meatWords) || allergens.includes("fish") || allergens.includes("shellfish");
   if (diet === "vegetarian") return meaty;
   if (diet === "vegan") {
-    return meaty || allergens.includes("dairy") || allergens.includes("eggs") || hasWord(name, ANIMAL);
+    return meaty || allergens.includes("dairy") || allergens.includes("eggs") || hasWord(text, animalWords);
   }
   return false;
 };
 
 export const cleanDiet = (diet = {}) => ({
   tags: [...new Set((diet.tags ?? []).filter((tag) => DIETS.includes(tag)))],
-  allergies: [...new Set((diet.allergies ?? []).filter((a) => ALLERGIES.includes(a)))],
+  // Older profiles stored both nut preferences under one key.
+  allergies: [...new Set((diet.allergies ?? [])
+    .flatMap((key) => key === "nuts" ? ["peanuts", "tree nuts"] : [key])
+    .filter((key) => ALLERGIES.includes(key)))],
 });
 
-// Reasons a recipe doesn't suit someone, e.g. ["vegan: eggs", "nuts: peanut butter"]. Empty = fine.
+// Reasons a recipe doesn't suit someone, e.g. ["vegan: eggs", "peanuts: peanut butter"].
 export function recipeProblems(recipe, diet) {
   const { tags, allergies } = cleanDiet(diet);
   const names = recipe.ingredients.map((item) => item.name);

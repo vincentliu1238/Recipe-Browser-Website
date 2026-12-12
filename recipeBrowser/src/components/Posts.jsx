@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import Navbar from './Navbar'
@@ -27,7 +28,7 @@ function Posts() {
   if (error) {
     content = <p className="mt-16 text-center text-lg">{error}</p>
   } else if (posts === null) {
-    content = <p className="mt-16 text-center text-lg">Loading your posts...</p>
+    content = <Loading cards label="Loading your posts..." />
   } else if (posts.length > 0) {
     content = <Recipes recipes={posts} title="Your Recipes" onDelete={handleDelete} showBookmark={false} />
   } else {
@@ -37,7 +38,7 @@ function Posts() {
         <p className="mt-3 text-lg">Share your first recipe and light the campfire.</p>
         <Link
           to="/posts/new"
-          className="mt-6 inline-block rounded-full bg-toast px-6 py-3 font-bold text-white hover:bg-chocolate"
+          className="mt-6 inline-block rounded-full bg-toast-dark px-6 py-3 font-bold text-white hover:bg-chocolate"
         >
           Post a recipe
         </Link>
@@ -49,7 +50,7 @@ function Posts() {
     <div className="pb-16">
       <Navbar />
 
-      <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-3xl bg-graham px-10 py-8">
+      <div className="page-shell mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-graham p-5 sm:px-10 sm:py-8">
         <div>
           <h1 className="font-title text-4xl font-bold">My Posts</h1>
           <p className="mt-2 text-lg">Recipes you've shared with the campfire.</p>
@@ -57,7 +58,7 @@ function Posts() {
 
         <Link
           to="/posts/new"
-          className="rounded-full bg-toast px-6 py-3 font-bold text-white transition hover:bg-chocolate"
+          className="rounded-full bg-toast-dark px-6 py-3 font-bold text-white transition hover:bg-chocolate"
         >
           + Post a recipe
         </Link>

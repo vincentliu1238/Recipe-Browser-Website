@@ -1,3 +1,5 @@
+import { apiUrl } from './api'
+
 const photos = new Map([
   ['Banana Oat Pancakes', 'banana-oat-pancakes.png'],
   ['Bean & Cheese Quesadillas', 'bean-cheese-quesadillas.png'],
@@ -22,6 +24,7 @@ const photos = new Map([
 ])
 
 export const recipePhoto = (recipe) => {
+  if (recipe.imageUrl?.startsWith('/recipes/')) return apiUrl(recipe.imageUrl)
   if (recipe.imageUrl) return recipe.imageUrl
 
   const photo = photos.get(recipe.title)

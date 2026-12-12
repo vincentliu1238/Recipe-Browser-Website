@@ -188,7 +188,7 @@ function PostRecipe() {
                   </button>
                 )}
               </div>
-              <p id="photo-help" className="mt-2 text-sm text-muted">JPG or PNG · Up to 5 MB</p>
+              <p id="photo-help" className="mt-2 text-sm text-muted">JPG or PNG: Up to 5 MB</p>
               {photoError && <p role="alert" className="mt-2 font-semibold text-berry">{photoError}</p>}
             </div>
           </fieldset>

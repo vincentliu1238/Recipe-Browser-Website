@@ -48,7 +48,7 @@ function Household() {
   const copyCode = async () => {
     try {
       await navigator.clipboard.writeText(household.inviteCode)
-      showToast('Invite code copied. Send it to your roommates!')
+      showToast('Invite code copied.')
     } catch {
       showToast(`Your invite code is ${household.inviteCode}`)
     }
@@ -66,7 +66,7 @@ function Household() {
     try {
       const joined = await joinHousehold(clean)
       setCode('')
-      showToast(`Welcome to ${joined.name}! Your food came with you.`)
+      showToast(`Welcome to ${joined.name}!`)
     } catch (err) {
       setJoinError(err.message)
     } finally {
@@ -256,7 +256,7 @@ function Household() {
               <h2 className="font-title text-2xl font-bold">What's been happening</h2>
               {household.activity.length === 0 ? (
                 <p className="mt-3 rounded-2xl bg-white p-6 text-center shadow-sm">
-                  Nothing yet. Things like "Maya marked spinach as free" will show up here.
+                  Nothing yet.
                 </p>
               ) : (
                 <ul className="mt-3 flex flex-col gap-2">

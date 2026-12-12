@@ -1,5 +1,5 @@
 export const categories = ['breakfast', 'lunch', 'dinner', 'dessert', 'snack']
-export const dietTags = ['vegetarian', 'vegan', 'gluten-free']
+export const dietTags = ['vegetarian', 'vegan', 'gluten-free', '15 min or less', '30 min or less']
 
 export const defaultFilters = {
   q: '',

@@ -77,7 +77,7 @@ function ShoppingList() {
       {!item.checked &&
         (item.claimedByMe ? (
           <Button variant="outline" onClick={() => run(() => claimShopping(item._id))}>
-            Never mind
+            Nevermind
           </Button>
         ) : item.claimedBy ? (
           <span className="rounded-full bg-cream px-3 py-1 text-sm font-bold">{item.claimedByName} is getting it</span>
@@ -116,21 +116,21 @@ function ShoppingList() {
       <Navbar />
       <PageHeader compact
         icon="cart"
-        title="House Shopping List"
+        title="Campfire Shopping List"
         subtitle={`One list for everyone in ${household?.name ?? 'the house'}. Say "I'll get it" so two people don't buy the same thing.`}
       />
 
       <main className="page-shell max-w-4xl">
         <form onSubmit={handleAdd} className="mt-8 flex flex-col gap-2 rounded-3xl bg-white p-4 shadow-md sm:p-6" noValidate>
           <label htmlFor="shopping-name" className="font-bold">
-            Add something the house needs
+            Add something the camp needs
           </label>
           <div className="flex gap-2">
             <input
               id="shopping-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. dish soap"
+              placeholder="e.g. Graham Crackers"
               maxLength={80}
               aria-invalid={Boolean(formError)}
               className="min-w-0 flex-1 rounded-full border-2 border-darker-graham px-4 py-2"

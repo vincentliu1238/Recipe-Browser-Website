@@ -144,7 +144,7 @@ const Dashboard = () => {
             <Picture name="house" />{household?.name ?? "Your kitchen"}
           </Link>
           <h1 className="mt-2 font-title text-[clamp(2rem,4vw,3.25rem)] leading-tight font-bold tracking-tight">
-            Hi {firstName}, what's for dinner?
+            Hey {firstName}, what's cooking?
           </h1>
         </div>
         <Link to="/recipes" className="rounded-xl bg-toast-dark px-5 py-3 font-semibold text-white hover:bg-chocolate">

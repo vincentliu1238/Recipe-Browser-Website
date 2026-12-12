@@ -104,7 +104,7 @@ function Household() {
       <PageHeader compact
         icon="house"
         title={household?.name ?? 'Campfire'}
-        subtitle="The people you share a pantry with. Everyone sees the same pantry and shopping list."
+        subtitle="Your campfire crew, all on the same page. Share a pantry and shopping list."
       >
         {household && newName === null && (
           <Button variant="outline" onClick={() => setNewName(household.name)}>
